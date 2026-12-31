@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · 归物 GUIWU 管理台</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/manage/manage.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="m-header">
+        <a class="m-brand" href="/manage">
+            <span class="m-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+            <span class="m-brand-text">
+                <b>归物</b>
+                <em>GUIWU · 管理台</em>
+            </span>
+        </a>
+        <nav class="m-nav" aria-label="管理台导航">
+            <a href="/manage" class="@(ViewData["Active"] as string == "home" ? "on" : null)">收纳概览</a>
+            <a href="/manage/items" class="@(ViewData["Active"] as string == "items" ? "on" : null)">物品清单</a>
+            <a href="/manage/locations" class="@(ViewData["Active"] as string == "locations" ? "on" : null)">存放地点</a>
+            <a class="m-nav-h5" href="/h5/" target="_blank" rel="noopener">打开 H5 应用 ↗</a>
+        </nav>
+    </header>
+    <main class="m-main">
+        @RenderBody()
+    </main>
+    <footer class="m-footer">
+        <span>归物 GUIWU · 家里的一切，都在原位。</span>
+        <span>ASP.NET Core 10 MVC + WebAPI · Taro H5</span>
+    </footer>
+</body>
+</html>

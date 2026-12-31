@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=390, initial-scale=1">
+  <title>归物 · 物品详情</title>
+  <link rel="stylesheet" href="../base.css">
+  <style>
+    .d-hero { position: absolute; top: 0; left: 0; right: 0; height: 340px; overflow: hidden; z-index: 1; background: #d9cdbb; }
+    .d-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+    .d-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 27, 20, 0.46) 0%, rgba(15, 27, 20, 0.12) 24%, rgba(15, 27, 20, 0) 46%, rgba(15, 27, 20, 0.12) 100%); }
+
+    .d-status { position: absolute; top: 0; left: 0; right: 0; z-index: 30; }
+    .d-top { position: absolute; top: 51px; left: 20px; right: 20px; z-index: 30; display: flex; align-items: center; justify-content: space-between; }
+    .d-top-right { display: flex; gap: 8px; }
+
+    .d-sheet { position: absolute; top: 262px; left: 0; right: 0; bottom: 0; z-index: 10; border-radius: 32px 32px 0 0; padding: 18px 22px 0; background: linear-gradient(180deg, #faf8f2 0%, #f5f2e9 42%, var(--bg) 100%); box-shadow: 0 -20px 44px rgba(15, 28, 21, 0.18); }
+
+    .d-row { display: flex; align-items: center; justify-content: space-between; }
+    .d-cats { display: flex; align-items: center; gap: 6px; }
+    .d-cats .pill { height: 27px; padding: 0 11px; font-size: 10.5px; }
+    .d-heart { width: 34px; height: 34px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 4px 10px rgba(35, 52, 40, 0.05); }
+    .d-heart .ic { width: 16px; height: 16px; color: var(--clay); }
+
+    .d-title { margin-top: 9px; font-size: 29px; font-weight: 700; line-height: 1.24; letter-spacing: 0.01em; color: #17261f; }
+    .d-en { margin-top: 3px; font-family: 'Manrope', sans-serif; font-size: 8.5px; font-weight: 700; letter-spacing: 0.2em; color: var(--muted-2); text-transform: uppercase; }
+
+    .d-loc { position: relative; margin-top: 11px; height: 68px; padding: 0 13px 0 14px; border-radius: 21px; overflow: hidden; display: flex; align-items: center; gap: 11px; color: #fff; background: linear-gradient(132deg, #2b5c47 0%, #1e4636 58%, #183a2d 100%); box-shadow: 0 14px 26px rgba(29, 67, 52, 0.2); }
+    .d-loc::after { content: ''; position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(205, 229, 139, 0.2); right: -42px; top: -54px; }
+    .d-loc .loc-ico { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; flex: none; color: var(--lime); background: rgba(205, 229, 139, 0.15); border: 1px solid rgba(205, 229, 139, 0.14); }
+    .d-loc .loc-ico .ic { width: 18px; height: 18px; stroke-width: 1.9; }
+    .d-loc .loc-main { flex: 1; min-width: 0; position: relative; z-index: 2; }
+    .d-loc .cap { display: block; font-size: 9.5px; font-weight: 500; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.56); line-height: 1.2; }
+    .d-loc .path { margin-top: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.2; white-space: nowrap; display: flex; align-items: center; }
+    .d-loc .path i { font-style: normal; color: var(--lime); margin: 0 6px; font-weight: 500; opacity: 0.85; }
+    .d-loc .loc-arrow { position: relative; z-index: 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; color: rgba(255, 255, 255, 0.86); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .d-loc .loc-arrow .ic { width: 14px; height: 14px; stroke-width: 2; }
+
+    .d-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .d-meta-item { height: 55px; padding: 9px 13px; border-radius: 16px; background: rgba(255, 253, 248, 0.86); border: 1px solid rgba(28, 43, 36, 0.06); box-shadow: 0 6px 14px rgba(35, 52, 40, 0.04); display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+    .d-meta-item .cap { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; line-height: 1.2; }
+    .d-meta-item .cap .ic { width: 11px; height: 11px; stroke-width: 1.9; color: var(--green-bright); }
+    .d-meta-item .val { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.25; letter-spacing: 0.01em; }
+    .d-meta-item .val .num { font-size: 15px; font-weight: 700; margin-right: 2px; }
+    .d-meta-item .val.date { font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+
+    .d-sec-head { display: flex; align-items: center; justify-content: space-between; }
+    .d-sec-head h2 { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.4; letter-spacing: 0.02em; }
+    .d-note-head { margin-top: 14px; }
+    .d-note { margin-top: 5px; font-size: 12px; line-height: 1.72; color: var(--ink-2); letter-spacing: 0.015em; }
+
+    .d-photo-head { margin-top: 12px; }
+    .d-photo-head h2 .n { font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700; color: var(--green); margin-left: 3px; }
+    .d-photos { display: flex; gap: 8px; margin-top: 8px; }
+    .d-photo { position: relative; width: 80px; height: 80px; border-radius: 18px; overflow: hidden; flex: none; background: var(--surface-3); box-shadow: 0 8px 18px rgba(35, 52, 40, 0.1); }
+    .d-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .d-photo .zoom { transform: scale(1.95); transform-origin: 56% 41%; }
+    .d-photo .check { position: absolute; top: 5px; right: 5px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.86); }
+    .d-photo .check .ic { width: 10px; height: 10px; stroke-width: 2.8; }
+    .d-photo.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(255, 253, 248, 0.55); border: 1.5px dashed rgba(47, 107, 79, 0.3); box-shadow: none; color: var(--green); }
+    .d-photo.add .ic { width: 18px; height: 18px; stroke-width: 1.8; }
+    .d-photo.add span { font-size: 9.5px; font-weight: 600; letter-spacing: 0.05em; }
+
+    .d-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; height: 90px; padding: 14px 22px 0; display: flex; gap: 10px; background: linear-gradient(to top, #f4f1e8 58%, rgba(244, 241, 232, 0.94) 78%, rgba(244, 241, 232, 0) 100%); }
+    .d-btn { height: 52px; border-radius: 17px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; letter-spacing: 0.03em; }
+    .d-btn .ic { width: 16px; height: 16px; stroke-width: 2; }
+    .d-btn.ghost { width: 116px; flex: none; background: var(--surface); border: 1px solid rgba(28, 43, 36, 0.1); color: var(--ink); box-shadow: 0 8px 18px rgba(35, 52, 40, 0.06); }
+    .d-btn.ghost .ic { color: var(--green); }
+    .d-btn.primary { flex: 1; color: #fff; background: linear-gradient(140deg, #336f54 0%, #1e4736 100%); box-shadow: 0 12px 24px rgba(29, 67, 52, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+    .d-bar + .home-indicator { z-index: 65; }
+  </style>
+</head>
+<body class="single">
+<!-- @SPRITE@ -->
+<div class="screen" id="screen-detail">
+  <div class="d-hero">
+    <img src="../../assets/images/item-jacket.jpg" alt="鹅绒羽绒服">
+  </div>
+
+  <div class="statusbar light d-status">
+    <span class="time">9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0.4" width="3" height="11.6" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.4a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7Zm-3.2-3.9a4.8 4.8 0 0 1 6.4 0l1.2-1.3a6.6 6.6 0 0 0-8.8 0l1.2 1.3Zm-2.5-2.7a8.3 8.3 0 0 1 11.4 0l1.2-1.3a10.1 10.1 0 0 0-13.8 0l1.2 1.3Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.6" y="0.6" width="22" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4"/><rect x="2.2" y="2.2" width="18.8" height="7.6" rx="2"/><path d="M24 4.2v3.6c.9-.3 1.4-.9 1.4-1.8s-.5-1.5-1.4-1.8Z" opacity=".5"/></svg>
+    </div>
+  </div>
+
+  <div class="d-top">
+    <span class="glass-btn"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+    <div class="d-top-right">
+      <span class="glass-btn"><svg class="ic"><use href="#i-share-2"/></svg></span>
+      <span class="glass-btn"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+    </div>
+  </div>
+
+  <main class="d-sheet">
+    <div class="d-row">
+      <div class="d-cats">
+        <span class="pill green">衣物 · 冬装</span>
+        <span class="pill" style="color: var(--green-deep); background: var(--lime);">换季收纳</span>
+      </div>
+      <span class="icon-btn d-heart"><svg class="ic"><use href="#i-heart"/></svg></span>
+    </div>
+
+    <h1 class="d-title serif">鹅绒羽绒服</h1>
+    <div class="d-en">Winter Down Jacket · 90% Goose Down</div>
+
+    <div class="d-loc">
+      <span class="loc-ico"><svg class="ic"><use href="#i-map-pin"/></svg></span>
+      <div class="loc-main">
+        <span class="cap">存放位置</span>
+        <div class="path">卧室<i>›</i>衣柜<i>›</i>顶层收纳箱</div>
+      </div>
+      <span class="loc-arrow"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+    </div>
+
+    <div class="d-meta">
+      <div class="d-meta-item">
+        <span class="cap"><svg class="ic"><use href="#i-boxes"/></svg>数量</span>
+        <span class="val"><span class="num">2</span>件</span>
+      </div>
+      <div class="d-meta-item">
+        <span class="cap"><svg class="ic"><use href="#i-calendar-days"/></svg>归档日期</span>
+        <span class="val date">2026.12.30</span>
+      </div>
+    </div>
+
+    <div class="d-sec-head d-note-head">
+      <h2>收纳备注</h2>
+    </div>
+    <p class="d-note">换季清洗后装入防尘袋，放在顶层左侧；旁边放了干燥剂，明年冬天取出即可。</p>
+
+    <div class="d-sec-head d-photo-head">
+      <h2>照片存档<span class="n">3</span></h2>
+      <span class="link">管理照片<svg class="ic"><use href="#i-chevron-right"/></svg></span>
+    </div>
+    <div class="d-photos">
+      <div class="d-photo">
+        <img src="../../assets/images/item-jacket.jpg" alt="羽绒服收纳全貌">
+        <span class="check"><svg class="ic"><use href="#i-check"/></svg></span>
+      </div>
+      <div class="d-photo">
+        <img class="zoom" src="../../assets/images/item-jacket.jpg" alt="羽绒服细节">
+      </div>
+      <div class="d-photo">
+        <img src="../../assets/images/loc-bedroom.jpg" alt="摆放位置">
+      </div>
+      <div class="d-photo add">
+        <svg class="ic"><use href="#i-camera"/></svg>
+        <span>添加</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="d-bar">
+    <div class="d-btn ghost"><svg class="ic"><use href="#i-move-right"/></svg>移动位置</div>
+    <div class="d-btn primary"><svg class="ic"><use href="#i-pencil-line"/></svg>编辑物品</div>
+  </div>
+  <span class="home-indicator"></span>
+</div>
+</body>
+</html>

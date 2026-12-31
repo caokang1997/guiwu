@@ -1,0 +1,21 @@
+services:
+  guiwu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: guiwu-h5:latest
+    container_name: guiwu
+    restart: unless-stopped
+    ports:
+      # 左边是 NAS 上对外端口；如果 5080 已被占用，改成例如 "5088:5080"
+      - "5080:5080"
+    environment:
+      TZ: Asia/Shanghai
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:5080
+    volumes:
+      # SQLite 数据库目录：首次启动会自动建库并写入演示数据
+      # 飞牛 NAS 也可以写成绝对路径，例如 /vol1/1000/docker/guiwu/data/App_Data:/app/App_Data
+      - ./data/App_Data:/app/App_Data
+      # 上传的物品照片目录
+      - ./data/uploads:/app/wwwroot/uploads

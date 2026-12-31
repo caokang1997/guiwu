@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=390, initial-scale=1">
+  <title>归物 · 存放地点</title>
+  <link rel="stylesheet" href="../base.css">
+  <style>
+    .lc-content { position: relative; z-index: 2; padding: 8px 22px 0; }
+
+    .lc-head { display: flex; align-items: flex-end; justify-content: space-between; }
+    .lc-head .eyebrow { margin-bottom: 7px; }
+    .lc-title { font-size: 31px; font-weight: 700; line-height: 1.18; letter-spacing: 0.01em; color: #17261f; }
+    .lc-new { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 14px; border-radius: 13px; color: #fff; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; background: linear-gradient(140deg, #336f54 0%, #1e4736 100%); box-shadow: 0 10px 20px rgba(29, 67, 52, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 4px; }
+    .lc-new .ic { width: 14px; height: 14px; color: var(--lime); stroke-width: 2.4; }
+    .lc-sub { margin-top: 6px; font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; }
+    .lc-sub b { font-family: 'Manrope', sans-serif; font-weight: 700; color: var(--ink-2); }
+    .lc-sub i { font-style: normal; color: var(--muted-2); }
+
+    /* Overview card */
+    .lc-overview { position: relative; margin-top: 12px; padding: 14px 16px 13px; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #e9f1e3 0%, #dce9d5 100%); border: 1px solid rgba(47, 107, 79, 0.1); box-shadow: 0 12px 26px rgba(35, 52, 40, 0.07); }
+    .lc-overview::after { content: ''; position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 1px solid rgba(47, 107, 79, 0.13); right: -54px; top: -76px; }
+    .lc-ov-top { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; }
+    .lc-ov-top .cap { font-size: 9.5px; font-weight: 600; color: var(--green); letter-spacing: 0.1em; line-height: 1.2; }
+    .lc-ov-top .big { margin-top: 4px; display: flex; align-items: baseline; gap: 5px; }
+    .lc-ov-top .big .num { font-size: 25px; font-weight: 700; color: #17261f; line-height: 1.1; letter-spacing: -0.02em; }
+    .lc-ov-top .big .unit { font-size: 10.5px; font-weight: 500; color: var(--ink-2); letter-spacing: 0.03em; }
+    .lc-ov-pill { display: inline-flex; align-items: center; gap: 4px; height: 27px; padding: 0 10px; border-radius: 999px; background: rgba(255, 253, 248, 0.76); border: 1px solid rgba(47, 107, 79, 0.1); font-size: 9.5px; font-weight: 600; color: var(--green-deep); letter-spacing: 0.03em; box-shadow: 0 4px 10px rgba(35, 52, 40, 0.05); }
+    .lc-ov-pill .ic { width: 12px; height: 12px; color: var(--green); stroke-width: 2; }
+    .lc-bar { position: relative; z-index: 2; display: flex; gap: 3px; height: 8px; margin-top: 10px; border-radius: 999px; overflow: hidden; }
+    .lc-bar span { display: block; height: 100%; border-radius: 999px; }
+    .lc-legend { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin-top: 9px; }
+    .lc-legend .li { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; color: var(--ink-2); font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; }
+    .lc-legend .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+    .lc-legend .n { font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 700; color: var(--ink); margin-left: 1px; }
+
+    /* Section head */
+    .lc-sec-head { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+    .lc-sec-head h2 { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.4; letter-spacing: 0.02em; }
+    .lc-sec-head .r { font-size: 10px; color: var(--muted); letter-spacing: 0.03em; }
+
+    /* Room cards */
+    .lc-rooms { margin-top: 8px; }
+    .lc-room { background: var(--surface); border-radius: 22px; border: 1px solid rgba(28, 43, 36, 0.05); box-shadow: 0 10px 24px rgba(35, 52, 40, 0.07); }
+    .lc-room.open { padding: 10px; border-color: rgba(47, 107, 79, 0.2); box-shadow: 0 14px 30px rgba(35, 52, 40, 0.1); }
+    .lc-room-top { display: flex; align-items: center; gap: 10px; }
+    .lc-room.open .lc-room-top img { width: 52px; height: 52px; border-radius: 15px; object-fit: cover; flex: none; box-shadow: 0 6px 12px rgba(35, 52, 40, 0.12); }
+    .lc-room-main { flex: 1; min-width: 0; }
+    .lc-room-main .name { font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; color: #17261f; line-height: 1.25; letter-spacing: 0.03em; }
+    .lc-room-main .meta { margin-top: 3px; font-size: 10px; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
+    .lc-room-main .meta b { font-family: 'Manrope', sans-serif; font-weight: 700; color: var(--ink-2); }
+    .lc-edit { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--green); background: var(--green-soft-2); border: 1px solid rgba(47, 107, 79, 0.1); }
+    .lc-edit .ic { width: 14px; height: 14px; stroke-width: 1.9; }
+    .lc-toggle { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
+    .lc-toggle .ic { width: 16px; height: 16px; stroke-width: 2; }
+    .lc-toggle.up { background: var(--green-deep); color: var(--lime); }
+    .lc-toggle.up .ic { width: 14px; height: 14px; }
+
+    .lc-subpanel { margin-top: 9px; padding: 4px 6px 6px; border-radius: 16px; background: #f6f3ea; }
+    .lc-sub-row { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 3px; }
+    .lc-sub-row + .lc-sub-row { border-top: 1px solid rgba(28, 43, 36, 0.055); }
+    .lc-ico { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+    .lc-ico .ic { width: 14px; height: 14px; stroke-width: 2; }
+    .lc-ico.a { background: var(--green-soft); color: var(--green); }
+    .lc-ico.b { background: var(--apricot-soft); color: #b2602e; }
+    .lc-ico.c { background: var(--lime-soft); color: #5c7726; }
+    .lc-sub-row .sub-name { font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: 0.02em; }
+    .lc-sub-row .sub-cnt { margin-left: auto; display: inline-flex; align-items: baseline; gap: 2px; font-size: 9.5px; color: var(--muted); }
+    .lc-sub-row .sub-cnt b { font-family: 'Manrope', sans-serif; font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+    .lc-sub-row .dots { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); background: rgba(255, 253, 248, 0.8); border: 1px solid rgba(28, 43, 36, 0.06); flex: none; }
+    .lc-sub-row .dots .ic { width: 15px; height: 15px; stroke-width: 2; }
+    .lc-add-sub { margin-top: 4px; height: 30px; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--green); letter-spacing: 0.04em; background: rgba(255, 253, 248, 0.7); border: 1px dashed rgba(47, 107, 79, 0.26); }
+    .lc-add-sub .ic { width: 12px; height: 12px; stroke-width: 2.2; }
+
+    .lc-room.collapsed { margin-top: 8px; padding: 6px 10px 6px 6px; border-radius: 20px; }
+    .lc-room.collapsed .lc-room-top { gap: 10px; }
+    .lc-room.collapsed img { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; flex: none; }
+    .lc-room.collapsed .name { font-size: 14.5px; font-family: 'Noto Sans SC', sans-serif; font-weight: 600; letter-spacing: 0.02em; }
+    .lc-room.collapsed .meta { margin-top: 2px; font-size: 9.5px; }
+    .lc-room.collapsed .lc-toggle { color: var(--muted-2); }
+  </style>
+</head>
+<body class="single">
+<!-- @SPRITE@ -->
+<div class="screen" id="screen-locations">
+  <div class="statusbar">
+    <span class="time">9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0.4" width="3" height="11.6" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.4a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7Zm-3.2-3.9a4.8 4.8 0 0 1 6.4 0l1.2-1.3a6.6 6.6 0 0 0-8.8 0l1.2 1.3Zm-2.5-2.7a8.3 8.3 0 0 1 11.4 0l1.2-1.3a10.1 10.1 0 0 0-13.8 0l1.2 1.3Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.6" y="0.6" width="22" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4"/><rect x="2.2" y="2.2" width="18.8" height="7.6" rx="2"/><path d="M24 4.2v3.6c.9-.3 1.4-.9 1.4-1.8s-.5-1.5-1.4-1.8Z" opacity=".5"/></svg>
+    </div>
+  </div>
+
+  <main class="lc-content">
+    <div class="lc-head">
+      <div>
+        <div class="eyebrow"><span class="live-dot"></span>Space Manager</div>
+        <h1 class="lc-title serif">存放地点</h1>
+      </div>
+      <span class="lc-new"><svg class="ic"><use href="#i-plus"/></svg>新建</span>
+    </div>
+    <div class="lc-sub"><span><b>4</b> 个房间</span><i>·</i><span><b>15</b> 个存放地点</span><i>·</i><span><b>128</b> 件物品</span></div>
+
+    <section class="lc-overview">
+      <div class="lc-ov-top">
+        <div>
+          <div class="cap">全屋收纳分布</div>
+          <div class="big"><span class="num">128</span><span class="unit">件物品，各有归处</span></div>
+        </div>
+        <span class="lc-ov-pill"><svg class="ic"><use href="#i-map-pin"/></svg>15 个地点</span>
+      </div>
+      <div class="lc-bar">
+        <span style="width: 32.8%; background: #2f6b4f;"></span>
+        <span style="width: 28.1%; background: #7ea78b;"></span>
+        <span style="width: 21.9%; background: #c7dc88;"></span>
+        <span style="width: 17.2%; background: #e8a778;"></span>
+      </div>
+      <div class="lc-legend">
+        <span class="li"><i class="dot" style="background:#2f6b4f"></i>客厅<span class="n">42</span></span>
+        <span class="li"><i class="dot" style="background:#7ea78b"></i>卧室<span class="n">36</span></span>
+        <span class="li"><i class="dot" style="background:#c7dc88"></i>厨房<span class="n">28</span></span>
+        <span class="li"><i class="dot" style="background:#e8a778"></i>储物间<span class="n">22</span></span>
+      </div>
+    </section>
+
+    <div class="lc-sec-head">
+      <h2>房间与子空间</h2>
+      <span class="r">点击展开查看</span>
+    </div>
+
+    <div class="lc-rooms">
+      <div class="lc-room open">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-bedroom.jpg" alt="卧室">
+          <div class="lc-room-main">
+            <div class="name">卧室</div>
+            <div class="meta">3 个子空间 · <b>36</b> 件物品</div>
+          </div>
+          <span class="lc-edit"><svg class="ic"><use href="#i-pencil-line"/></svg></span>
+          <span class="lc-toggle up"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+        </div>
+        <div class="lc-subpanel">
+          <div class="lc-sub-row">
+            <span class="lc-ico a"><svg class="ic"><use href="#i-wardrobe"/></svg></span>
+            <span class="sub-name">衣柜</span>
+            <span class="sub-cnt"><b>24</b>件</span>
+            <span class="dots"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+          </div>
+          <div class="lc-sub-row">
+            <span class="lc-ico b"><svg class="ic"><use href="#i-lamp"/></svg></span>
+            <span class="sub-name">床头柜</span>
+            <span class="sub-cnt"><b>6</b>件</span>
+            <span class="dots"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+          </div>
+          <div class="lc-sub-row">
+            <span class="lc-ico c"><svg class="ic"><use href="#i-archive"/></svg></span>
+            <span class="sub-name">床下收纳箱</span>
+            <span class="sub-cnt"><b>6</b>件</span>
+            <span class="dots"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+          </div>
+          <div class="lc-add-sub"><svg class="ic"><use href="#i-plus"/></svg>添加子空间</div>
+        </div>
+      </div>
+
+      <div class="lc-room collapsed">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-living.jpg" alt="客厅">
+          <div class="lc-room-main">
+            <div class="name">客厅</div>
+            <div class="meta">3 个子空间 · <b>42</b> 件物品</div>
+          </div>
+          <span class="lc-toggle"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+        </div>
+      </div>
+
+      <div class="lc-room collapsed">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-kitchen.jpg" alt="厨房">
+          <div class="lc-room-main">
+            <div class="name">厨房</div>
+            <div class="meta">3 个子空间 · <b>28</b> 件物品</div>
+          </div>
+          <span class="lc-toggle"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+        </div>
+      </div>
+
+      <div class="lc-room collapsed">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-storage.jpg" alt="储物间">
+          <div class="lc-room-main">
+            <div class="name">储物间</div>
+            <div class="meta">2 个子空间 · <b>22</b> 件物品</div>
+          </div>
+          <span class="lc-toggle"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="nav">
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-house"/></svg></span>
+      <span>首页</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-package"/></svg></span>
+      <span>物品</span>
+    </div>
+    <div class="nav-fab-wrap">
+      <span class="nav-fab"><svg class="ic"><use href="#i-plus"/></svg></span>
+      <span>录入</span>
+    </div>
+    <div class="nav-item on">
+      <span class="nav-ico"><svg class="ic"><use href="#i-map-pin"/></svg></span>
+      <span>地点</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-user-round"/></svg></span>
+      <span>我的</span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

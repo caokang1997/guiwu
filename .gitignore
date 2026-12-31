@@ -1,0 +1,27 @@
+# .NET
+**/bin/
+**/obj/
+server/Guiwu.Server/App_Data/*.db*
+
+# 用户上传的照片（保留目录占位）
+server/Guiwu.Server/wwwroot/uploads/items/*
+!server/Guiwu.Server/wwwroot/uploads/items/.gitkeep
+
+# Taro H5
+client/node_modules/
+client/dist/
+client/.swc/
+
+# 工具缓存
+.tools/node_modules/
+
+# Docker Compose 持久化数据（数据库与上传照片）
+data/
+
+
+
+#开发工具缓存
+.trae-html-share-packages/
+.tools/
+.screenshots/
+

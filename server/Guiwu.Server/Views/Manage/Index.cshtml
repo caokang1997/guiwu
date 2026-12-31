@@ -1,0 +1,121 @@
+@model ManageHomeVm
+@{
+    ViewData["Title"] = "收纳概览";
+    ViewData["Active"] = "home";
+    var totalQty = Math.Max(Model.Home.TotalItemQuantity, 1);
+}
+
+<section class="m-hero">
+    <div>
+        <p class="m-eyebrow">HOUSEHOLD OVERVIEW</p>
+        <h1>家里的一切，<br />都在原位。</h1>
+        <p class="m-hero-sub">@Model.Home.HouseholdName 的全屋收纳概览。数据与 H5 应用实时同步，物品录入、拍照存档与地点维护请前往 H5 应用完成。</p>
+        <div class="m-hero-actions">
+            <a class="m-btn primary" href="/h5/">打开 H5 应用</a>
+            <a class="m-btn ghost" href="/manage/items">查看物品清单</a>
+        </div>
+    </div>
+    <div class="m-hero-stats">
+        <div class="m-stat">
+            <span class="m-stat-val">@Model.Home.TotalItemQuantity</span>
+            <span class="m-stat-cap">在册物品（件）</span>
+        </div>
+        <div class="m-stat">
+            <span class="m-stat-val">@Model.Home.LocationCount</span>
+            <span class="m-stat-cap">存放地点（个）</span>
+        </div>
+        <div class="m-stat">
+            <span class="m-stat-val">@Model.Home.RoomCount</span>
+            <span class="m-stat-cap">房间（间）</span>
+        </div>
+        <div class="m-stat accent">
+            <span class="m-stat-val">+@Model.Home.AddedThisMonth</span>
+            <span class="m-stat-cap">本月新增（件）</span>
+        </div>
+    </div>
+</section>
+
+<div class="m-grid">
+    <section class="m-card">
+        <div class="m-card-head">
+            <h2>全屋收纳分布</h2>
+            <span>按房间统计件数</span>
+        </div>
+        <div class="m-dist">
+            @{ var colors = new[] { "#2f6b4f", "#7ea78b", "#c7dc88", "#e8a778", "#c96442", "#98a29b" }; }
+            @for (var i = 0; i < Model.Tree.Distribution.Length; i++)
+            {
+                var d = Model.Tree.Distribution[i];
+                var percent = Math.Round(d.ItemCount * 100.0 / totalQty, 1);
+                <div class="m-dist-row">
+                    <span class="m-dist-name"><i style="background:@colors[i % colors.Length]"></i>@d.Name</span>
+                    <span class="m-dist-bar"><b style="width:@(percent.ToString(System.Globalization.CultureInfo.InvariantCulture))%; background:@colors[i % colors.Length]"></b></span>
+                    <span class="m-dist-num">@d.ItemCount 件</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="m-card">
+        <div class="m-card-head">
+            <h2>存放地点</h2>
+            <a href="/manage/locations">管理全部 →</a>
+        </div>
+        <ul class="m-rooms">
+            @foreach (var room in Model.Tree.Rooms)
+            {
+                <li>
+                    <div class="m-room-main">
+                        <b>@room.Name</b>
+                        <span>@room.DescendantCount 个子空间 · @room.DirectItemCount 件直接存放</span>
+                    </div>
+                    <span class="m-chip">@room.ItemCount 件</span>
+                </li>
+            }
+        </ul>
+    </section>
+</div>
+
+<section class="m-card m-table-card">
+    <div class="m-card-head">
+        <h2>最近收纳</h2>
+        <a href="/manage/items">查看全部 @Model.Home.TotalItemRecords 条记录 →</a>
+    </div>
+    <div class="m-table-wrap">
+        <table class="m-table">
+            <thead>
+                <tr>
+                    <th>物品</th>
+                    <th>分类</th>
+                    <th>数量</th>
+                    <th>存放地点</th>
+                    <th>最近整理</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Recent)
+                {
+                    <tr>
+                        <td>
+                            <div class="m-item-cell">
+                                @if (!string.IsNullOrEmpty(item.CoverImage))
+                                {
+                                    <img src="@item.CoverImage" alt="@item.Name" />
+                                }
+                                else
+                                {
+                                    <span class="m-thumb-ph">@item.Category.Substring(0, 1)</span>
+                                }
+                                <b>@item.Name</b>
+                            </div>
+                        </td>
+                        <td><span class="m-tag">@item.Category</span></td>
+                        <td class="m-num">× @item.Quantity</td>
+                        <td class="m-muted">@item.LocationPathText</td>
+                        <td class="m-muted">@item.UpdatedLabel</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

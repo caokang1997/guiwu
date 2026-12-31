@@ -1,0 +1,120 @@
+@model ManageItemsVm
+@{
+    ViewData["Title"] = "物品清单";
+    ViewData["Active"] = "items";
+    var flat = new List<(LocationNodeDto Node, int Depth)>();
+    void Collect(LocationNodeDto node, int depth)
+    {
+        flat.Add((node, depth));
+        foreach (var child in node.Children)
+        {
+            Collect(child, depth + 1);
+        }
+    }
+    foreach (var room in Model.Tree.Rooms)
+    {
+        Collect(room, 0);
+    }
+    var sorts = new[] { ("recent", "最新收纳"), ("name", "按名称"), ("quantity", "数量最多") };
+}
+
+<section class="m-page-head">
+    <div>
+        <p class="m-eyebrow">ITEM ARCHIVE</p>
+        <h1>物品清单</h1>
+        <p class="m-sub">共 @Model.Result.TotalQuantity 件在册（@Model.Tree.TotalItemRecords 条记录），当前筛选出 @Model.Result.Total 条 · @Model.Result.FilteredQuantity 件。</p>
+    </div>
+    <a class="m-btn primary" href="/h5/#/pages/item-form/index">去 H5 录入物品</a>
+</section>
+
+<form class="m-card m-filters" method="get" action="/manage/items">
+    <label class="m-search">
+        <span>搜索</span>
+        <input type="search" name="q" value="@Model.Q" placeholder="物品名称、标签、备注或地点" />
+    </label>
+    <label>
+        <span>分类</span>
+        <select name="category">
+            <option value="">全部分类</option>
+            @foreach (var c in Model.Result.Categories)
+            {
+                <option value="@c.Name" selected="@(Model.Category == c.Name)">@c.Name（@c.Count 件）</option>
+            }
+        </select>
+    </label>
+    <label>
+        <span>存放地点</span>
+        <select name="locationId">
+            <option value="">全部地点</option>
+            @foreach (var (node, depth) in flat)
+            {
+                <option value="@node.Id" selected="@(Model.LocationId == node.Id)">@(new string('　', depth))@(depth > 0 ? "└ " : "")@node.Name（@node.ItemCount 件）</option>
+            }
+        </select>
+    </label>
+    <label>
+        <span>排序</span>
+        <select name="sort">
+            @foreach (var (value, label) in sorts)
+            {
+                <option value="@value" selected="@((Model.Sort ?? "recent") == value)">@label</option>
+            }
+        </select>
+    </label>
+    <div class="m-filter-actions">
+        <button class="m-btn primary" type="submit">应用筛选</button>
+        <a class="m-btn ghost" href="/manage/items">重置</a>
+    </div>
+</form>
+
+<section class="m-card m-table-card">
+    <div class="m-table-wrap">
+        <table class="m-table">
+            <thead>
+                <tr>
+                    <th>物品</th>
+                    <th>分类</th>
+                    <th>数量</th>
+                    <th>存放地点</th>
+                    <th>照片</th>
+                    <th>最近整理</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Result.Items.Length == 0)
+                {
+                    <tr><td colspan="6" class="m-empty">没有找到符合条件的物品，换个关键词或筛选条件试试。</td></tr>
+                }
+                @foreach (var item in Model.Result.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="m-item-cell">
+                                @if (!string.IsNullOrEmpty(item.CoverImage))
+                                {
+                                    <img src="@item.CoverImage" alt="@item.Name" />
+                                }
+                                else
+                                {
+                                    <span class="m-thumb-ph">@item.Category.Substring(0, 1)</span>
+                                }
+                                <div>
+                                    <b>@item.Name</b>
+                                    @if (item.IsFavorite)
+                                    {
+                                        <span class="m-fav">已收藏</span>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="m-tag">@item.Category</span></td>
+                        <td class="m-num">× @item.Quantity</td>
+                        <td class="m-muted">@item.LocationPathText</td>
+                        <td class="m-muted">@(item.PhotoCount > 0 ? $"{item.PhotoCount} 张" : "—")</td>
+                        <td class="m-muted">@item.UpdatedLabel</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

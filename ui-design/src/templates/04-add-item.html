@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=390, initial-scale=1">
+  <title>归物 · 录入物品</title>
+  <link rel="stylesheet" href="../base.css">
+  <style>
+    .af-content { position: relative; z-index: 2; padding: 6px 22px 0; }
+
+    .af-top { display: flex; align-items: center; gap: 11px; height: 44px; }
+    .af-back { width: 38px; height: 38px; }
+    .af-top-title { flex: 1; }
+    .af-top-title .eyebrow { font-size: 8.5px; letter-spacing: 0.2em; margin-bottom: 2px; }
+    .af-top-title h1 { font-family: 'Noto Serif SC', serif; font-size: 23px; font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; color: #17261f; }
+    .af-draft { height: 32px; padding: 0 13px; border-radius: 999px; display: inline-flex; align-items: center; background: rgba(255, 253, 248, 0.72); border: 1px solid rgba(28, 43, 36, 0.08); font-size: 11px; font-weight: 600; color: var(--green); letter-spacing: 0.03em; }
+
+    .af-label-row { display: flex; align-items: center; justify-content: space-between; }
+    .af-label { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.03em; line-height: 1.3; }
+    .af-label i { font-style: normal; color: var(--apricot); font-weight: 700; }
+    .af-label .opt { font-size: 9.5px; font-weight: 500; color: var(--muted-2); margin-left: 2px; }
+    .af-hint { font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: 0.02em; }
+    .af-hint b { font-family: 'Manrope', sans-serif; color: var(--green); font-weight: 700; }
+
+    /* Photos */
+    .af-photos-sec { margin-top: 15px; }
+    .af-photos { display: flex; gap: 10px; margin-top: 8px; height: 150px; }
+    .af-photo { position: relative; width: 150px; height: 150px; border-radius: 23px; overflow: hidden; flex: none; background: var(--surface-3); box-shadow: 0 12px 24px rgba(35, 52, 40, 0.13); }
+    .af-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
+    .af-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(14, 29, 22, 0.46) 0%, rgba(14, 29, 22, 0) 38%); }
+    .af-photo .cover { position: absolute; z-index: 2; left: 10px; bottom: 10px; height: 23px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 600; color: #fff; background: rgba(18, 32, 24, 0.42); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); letter-spacing: 0.04em; }
+    .af-photo .cover .ic { width: 10px; height: 10px; color: var(--lime); stroke-width: 2.2; }
+    .af-photo .ok { position: absolute; z-index: 2; top: 9px; right: 9px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--green-deep); background: var(--lime); border: 1.5px solid rgba(255, 255, 255, 0.7); box-shadow: 0 4px 10px rgba(18, 32, 24, 0.18); }
+    .af-photo .ok .ic { width: 12px; height: 12px; stroke-width: 2.8; }
+    .af-add { width: 88px; height: 150px; border-radius: 21px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(255, 253, 248, 0.6); border: 1.5px dashed rgba(47, 107, 79, 0.28); color: var(--ink-2); }
+    .af-add .ring { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
+    .af-add .ring .ic { width: 18px; height: 18px; stroke-width: 1.9; }
+    .af-add span { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; }
+
+    /* Form */
+    .af-field { margin-top: 15px; }
+    .af-input { margin-top: 6px; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 15px; background: var(--surface); border-radius: 16px; border: 1px solid rgba(28, 43, 36, 0.07); box-shadow: 0 8px 20px rgba(35, 52, 40, 0.06); }
+    .af-input .val { flex: 1; font-size: 14px; font-weight: 500; color: var(--ink); letter-spacing: 0.02em; }
+    .af-input .clear { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: var(--muted); }
+    .af-input .clear .ic { width: 12px; height: 12px; stroke-width: 2.2; }
+
+    .af-loc { margin-top: 6px; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--surface); border-radius: 16px; border: 1px solid rgba(47, 107, 79, 0.24); box-shadow: 0 8px 20px rgba(35, 52, 40, 0.06); }
+    .af-loc .pin { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--green-soft); color: var(--green); }
+    .af-loc .pin .ic { width: 17px; height: 17px; stroke-width: 2; }
+    .af-loc .path { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: 0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .af-loc .path i { font-style: normal; color: var(--green-bright); margin: 0 4px; font-weight: 500; }
+    .af-loc .chev { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); flex: none; }
+    .af-loc .chev .ic { width: 14px; height: 14px; stroke-width: 2; }
+    .af-newloc { display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 600; color: var(--green); letter-spacing: 0.02em; }
+    .af-newloc .ic { width: 12px; height: 12px; stroke-width: 2.2; }
+
+    .af-cats { display: flex; gap: 7px; margin-top: 7px; }
+    .af-cat { height: 36px; padding: 0 15px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 253, 248, 0.72); border: 1px solid rgba(28, 43, 36, 0.08); font-size: 12px; font-weight: 500; color: var(--ink-2); letter-spacing: 0.03em; white-space: nowrap; }
+    .af-cat.on { background: var(--green-deep); border-color: var(--green-deep); color: #fff; font-weight: 600; box-shadow: 0 8px 16px rgba(29, 67, 52, 0.22); }
+
+    .af-note-field { margin-top: 13px; }
+    .af-stepper-wrap { display: flex; align-items: center; gap: 8px; }
+    .af-stepper-wrap .q-label { font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; }
+    .af-stepper { display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 3px; border-radius: 12px; background: var(--surface); border: 1px solid rgba(28, 43, 36, 0.08); box-shadow: 0 6px 14px rgba(35, 52, 40, 0.05); }
+    .af-stepper .sbtn { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; color: var(--green); background: var(--green-soft); }
+    .af-stepper .sbtn.plus { background: var(--lime); color: var(--green-deep); }
+    .af-stepper .sbtn .ic { width: 13px; height: 13px; stroke-width: 2.4; }
+    .af-stepper .num { width: 24px; text-align: center; font-size: 14px; font-weight: 700; color: var(--ink); }
+
+    .af-textarea { position: relative; margin-top: 6px; height: 86px; padding: 11px 14px 20px; background: var(--surface); border-radius: 16px; border: 1px solid rgba(28, 43, 36, 0.07); box-shadow: 0 8px 20px rgba(35, 52, 40, 0.06); }
+    .af-textarea p { font-size: 12px; line-height: 1.7; color: var(--ink-2); letter-spacing: 0.015em; }
+    .af-textarea .count { position: absolute; right: 13px; bottom: 8px; font-family: 'Manrope', sans-serif; font-size: 9px; font-weight: 600; color: var(--muted-2); letter-spacing: 0.04em; }
+
+    .af-tip { display: flex; align-items: center; gap: 7px; margin-top: 11px; font-size: 10px; color: var(--muted); letter-spacing: 0.015em; }
+    .af-tip .ic { width: 12px; height: 12px; color: var(--green-bright); stroke-width: 1.8; flex: none; }
+
+    .af-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; height: 92px; padding: 10px 22px 0; background: linear-gradient(to top, #f3f0e6 58%, rgba(243, 240, 230, 0.95) 80%, rgba(243, 240, 230, 0) 100%); }
+    .af-save { width: 100%; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; background: linear-gradient(140deg, #336f54 0%, #1e4736 100%); box-shadow: 0 14px 26px rgba(29, 67, 52, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+    .af-save .ic { width: 17px; height: 17px; color: var(--lime); stroke-width: 2.1; }
+  </style>
+</head>
+<body class="single">
+<!-- @SPRITE@ -->
+<div class="screen" id="screen-add">
+  <div class="statusbar">
+    <span class="time">9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0.4" width="3" height="11.6" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.4a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7Zm-3.2-3.9a4.8 4.8 0 0 1 6.4 0l1.2-1.3a6.6 6.6 0 0 0-8.8 0l1.2 1.3Zm-2.5-2.7a8.3 8.3 0 0 1 11.4 0l1.2-1.3a10.1 10.1 0 0 0-13.8 0l1.2 1.3Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.6" y="0.6" width="22" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4"/><rect x="2.2" y="2.2" width="18.8" height="7.6" rx="2"/><path d="M24 4.2v3.6c.9-.3 1.4-.9 1.4-1.8s-.5-1.5-1.4-1.8Z" opacity=".5"/></svg>
+    </div>
+  </div>
+
+  <main class="af-content">
+    <div class="af-top">
+      <span class="icon-btn af-back"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+      <div class="af-top-title">
+        <div class="eyebrow">New Item</div>
+        <h1>录入物品</h1>
+      </div>
+      <span class="af-draft">存草稿</span>
+    </div>
+
+    <section class="af-photos-sec">
+      <div class="af-label-row">
+        <span class="af-label">照片存档 <i>*</i></span>
+        <span class="af-hint">已存 <b>1</b> / 6 张</span>
+      </div>
+      <div class="af-photos">
+        <div class="af-photo">
+          <img src="../../assets/images/item-jacket.jpg" alt="羽绒服归档照片">
+          <span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>
+          <span class="cover"><svg class="ic"><use href="#i-camera"/></svg>封面</span>
+        </div>
+        <div class="af-add">
+          <span class="ring"><svg class="ic"><use href="#i-camera"/></svg></span>
+          <span>拍照</span>
+        </div>
+        <div class="af-add">
+          <span class="ring"><svg class="ic"><use href="#i-images"/></svg></span>
+          <span>相册</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="af-field">
+      <div class="af-label-row">
+        <span class="af-label">物品名称 <i>*</i></span>
+      </div>
+      <div class="af-input">
+        <span class="val">鹅绒羽绒服</span>
+        <span class="clear"><svg class="ic"><use href="#i-x"/></svg></span>
+      </div>
+    </section>
+
+    <section class="af-field" style="margin-top: 12px;">
+      <div class="af-label-row">
+        <span class="af-label">存放地点 <i>*</i></span>
+        <span class="af-newloc"><svg class="ic"><use href="#i-plus"/></svg>新建地点</span>
+      </div>
+      <div class="af-loc">
+        <span class="pin"><svg class="ic"><use href="#i-map-pin"/></svg></span>
+        <span class="path">卧室<i>›</i>衣柜<i>›</i>顶层收纳箱</span>
+        <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+      </div>
+    </section>
+
+    <section class="af-field" style="margin-top: 12px;">
+      <div class="af-label-row">
+        <span class="af-label">物品分类</span>
+      </div>
+      <div class="af-cats">
+        <span class="af-cat on">衣物</span>
+        <span class="af-cat">药品</span>
+        <span class="af-cat">数码</span>
+        <span class="af-cat">工具</span>
+        <span class="af-cat">其他</span>
+      </div>
+    </section>
+
+    <section class="af-note-field">
+      <div class="af-label-row">
+        <span class="af-label">收纳备注 <span class="opt">选填</span></span>
+        <div class="af-stepper-wrap">
+          <span class="q-label">数量</span>
+          <div class="af-stepper">
+            <span class="sbtn"><svg class="ic"><use href="#i-minus"/></svg></span>
+            <span class="num">2</span>
+            <span class="sbtn plus"><svg class="ic"><use href="#i-plus"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="af-textarea">
+        <p>换季清洗后装入防尘袋，放在顶层左侧；<br>旁边放了干燥剂，明年冬天取出即可。</p>
+        <span class="count">35 / 100</span>
+      </div>
+    </section>
+
+    <div class="af-tip">
+      <svg class="ic"><use href="#i-sparkles"/></svg>
+      <span>拍摄建议：光线充足、主体清晰，之后找物会更快。</span>
+    </div>
+  </main>
+
+  <div class="af-bar">
+    <div class="af-save"><svg class="ic"><use href="#i-check"/></svg>保存物品</div>
+  </div>
+  <span class="home-indicator"></span>
+</div>
+</body>
+</html>

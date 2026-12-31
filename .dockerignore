@@ -1,0 +1,24 @@
+# 版本控制与系统文件
+.git
+**/.DS_Store
+
+# 前端依赖与构建缓存（容器内重新 npm ci / build）
+**/node_modules
+client/dist
+client/.swc
+
+# 后端本地构建产物
+**/bin
+**/obj
+
+# 本地运行数据：不打进镜像，由 Docker Volume 持久化
+server/Guiwu.Server/App_Data
+server/Guiwu.Server/wwwroot/h5
+server/Guiwu.Server/wwwroot/uploads
+data
+
+# 设计与临时工具目录，不参与镜像构建
+ui-design
+.tools
+.screenshots
+.trae-html-share-packages

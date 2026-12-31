@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=390, initial-scale=1">
+  <title>归物 · 存放地点</title>
+  <link rel="stylesheet" href="../base.css">
+  <style>
+    .lc-content { position: relative; z-index: 2; padding: 8px 22px 0; }
+
+    .lc-head { display: flex; align-items: flex-end; justify-content: space-between; }
+    .lc-head .eyebrow { margin-bottom: 7px; }
+    .lc-title { font-size: 31px; font-weight: 700; line-height: 1.18; letter-spacing: 0.01em; color: #17261f; }
+    .lc-new { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 14px; border-radius: 13px; color: #fff; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; background: linear-gradient(140deg, #336f54 0%, #1e4736 100%); box-shadow: 0 10px 20px rgba(29, 67, 52, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14); margin-bottom: 4px; }
+    .lc-new .ic { width: 14px; height: 14px; color: var(--lime); stroke-width: 2.4; }
+    .lc-sub { margin-top: 6px; font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; display: flex; align-items: center; gap: 6px; }
+    .lc-sub b { font-family: 'Manrope', sans-serif; font-weight: 700; color: var(--ink-2); }
+    .lc-sub i { font-style: normal; color: var(--muted-2); }
+
+    /* Overview card */
+    .lc-overview { position: relative; margin-top: 12px; padding: 14px 16px 13px; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #e9f1e3 0%, #dce9d5 100%); border: 1px solid rgba(47, 107, 79, 0.1); box-shadow: 0 12px 26px rgba(35, 52, 40, 0.07); }
+    .lc-overview::after { content: ''; position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 1px solid rgba(47, 107, 79, 0.13); right: -54px; top: -76px; }
+    .lc-ov-top { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; }
+    .lc-ov-top .cap { font-size: 9.5px; font-weight: 600; color: var(--green); letter-spacing: 0.1em; line-height: 1.2; }
+    .lc-ov-top .big { margin-top: 4px; display: flex; align-items: baseline; gap: 5px; }
+    .lc-ov-top .big .num { font-size: 25px; font-weight: 700; color: #17261f; line-height: 1.1; letter-spacing: -0.02em; }
+    .lc-ov-top .big .unit { font-size: 10.5px; font-weight: 500; color: var(--ink-2); letter-spacing: 0.03em; }
+    .lc-ov-pill { display: inline-flex; align-items: center; gap: 4px; height: 27px; padding: 0 10px; border-radius: 999px; background: rgba(255, 253, 248, 0.76); border: 1px solid rgba(47, 107, 79, 0.1); font-size: 9.5px; font-weight: 600; color: var(--green-deep); letter-spacing: 0.03em; box-shadow: 0 4px 10px rgba(35, 52, 40, 0.05); }
+    .lc-ov-pill .ic { width: 12px; height: 12px; color: var(--green); stroke-width: 2; }
+    .lc-bar { position: relative; z-index: 2; display: flex; gap: 3px; height: 8px; margin-top: 10px; border-radius: 999px; overflow: hidden; }
+    .lc-bar span { display: block; height: 100%; border-radius: 999px; }
+    .lc-legend { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin-top: 9px; }
+    .lc-legend .li { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; color: var(--ink-2); font-weight: 500; letter-spacing: 0.02em; white-space: nowrap; }
+    .lc-legend .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+    .lc-legend .n { font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 700; color: var(--ink); margin-left: 1px; }
+
+    /* Section head */
+    .lc-sec-head { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+    .lc-sec-head h2 { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.4; letter-spacing: 0.02em; }
+    .lc-sec-head .r { font-size: 10px; color: var(--muted); letter-spacing: 0.03em; }
+
+    /* Room cards */
+    .lc-rooms { margin-top: 8px; }
+    .lc-room { background: var(--surface); border-radius: 22px; border: 1px solid rgba(28, 43, 36, 0.05); box-shadow: 0 10px 24px rgba(35, 52, 40, 0.07); }
+    .lc-room.open { padding: 10px; border-color: rgba(47, 107, 79, 0.2); box-shadow: 0 14px 30px rgba(35, 52, 40, 0.1); }
+    .lc-room-top { display: flex; align-items: center; gap: 10px; }
+    .lc-room.open .lc-room-top img { width: 52px; height: 52px; border-radius: 15px; object-fit: cover; flex: none; box-shadow: 0 6px 12px rgba(35, 52, 40, 0.12); }
+    .lc-room-main { flex: 1; min-width: 0; }
+    .lc-room-main .name { font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; color: #17261f; line-height: 1.25; letter-spacing: 0.03em; }
+    .lc-room-main .meta { margin-top: 3px; font-size: 10px; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
+    .lc-room-main .meta b { font-family: 'Manrope', sans-serif; font-weight: 700; color: var(--ink-2); }
+    .lc-edit { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--green); background: var(--green-soft-2); border: 1px solid rgba(47, 107, 79, 0.1); }
+    .lc-edit .ic { width: 14px; height: 14px; stroke-width: 1.9; }
+    .lc-toggle { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
+    .lc-toggle .ic { width: 16px; height: 16px; stroke-width: 2; }
+    .lc-toggle.up { background: var(--green-deep); color: var(--lime); }
+    .lc-toggle.up .ic { width: 14px; height: 14px; }
+
+    .lc-subpanel { margin-top: 9px; padding: 4px 6px 6px; border-radius: 16px; background: #f6f3ea; }
+    .lc-sub-row { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 3px; }
+    .lc-sub-row + .lc-sub-row { border-top: 1px solid rgba(28, 43, 36, 0.055); }
+    .lc-ico { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+    .lc-ico .ic { width: 14px; height: 14px; stroke-width: 2; }
+    .lc-ico.a { background: var(--green-soft); color: var(--green); }
+    .lc-ico.b { background: var(--apricot-soft); color: #b2602e; }
+    .lc-ico.c { background: var(--lime-soft); color: #5c7726; }
+    .lc-sub-row .sub-name { font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: 0.02em; }
+    .lc-sub-row .sub-cnt { margin-left: auto; display: inline-flex; align-items: baseline; gap: 2px; font-size: 9.5px; color: var(--muted); }
+    .lc-sub-row .sub-cnt b { font-family: 'Manrope', sans-serif; font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+    .lc-sub-row .dots { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); background: rgba(255, 253, 248, 0.8); border: 1px solid rgba(28, 43, 36, 0.06); flex: none; }
+    .lc-sub-row .dots .ic { width: 15px; height: 15px; stroke-width: 2; }
+    .lc-add-sub { margin-top: 4px; height: 30px; border-radius: 11px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 600; color: var(--green); letter-spacing: 0.04em; background: rgba(255, 253, 248, 0.7); border: 1px dashed rgba(47, 107, 79, 0.26); }
+    .lc-add-sub .ic { width: 12px; height: 12px; stroke-width: 2.2; }
+
+    .lc-room.collapsed { margin-top: 8px; padding: 6px 10px 6px 6px; border-radius: 20px; }
+    .lc-room.collapsed .lc-room-top { gap: 10px; }
+    .lc-room.collapsed img { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; flex: none; }
+    .lc-room.collapsed .name { font-size: 14.5px; font-family: 'Noto Sans SC', sans-serif; font-weight: 600; letter-spacing: 0.02em; }
+    .lc-room.collapsed .meta { margin-top: 2px; font-size: 9.5px; }
+    .lc-room.collapsed .lc-toggle { color: var(--muted-2); }
+  </style>
+</head>
+<body class="single">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <symbol id="i-house" viewBox="0 0 24 24">
+      <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+      <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </symbol>
+    <symbol id="i-package" viewBox="0 0 24 24">
+      <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+      <path d="M12 22V12" />
+      <polyline points="3.29 7 12 12 20.71 7" />
+      <path d="m7.5 4.27 9 5.15" />
+    </symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24">
+      <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+      <circle cx="12" cy="10" r="3" />
+    </symbol>
+    <symbol id="i-user-round" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="5" />
+      <path d="M20 21a8 8 0 0 0-16 0" />
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24">
+      <path d="M5 12h14" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <path d="m21 21-4.34-4.34" />
+      <circle cx="11" cy="11" r="8" />
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
+      <circle cx="12" cy="13" r="3" />
+    </symbol>
+    <symbol id="i-scan-line" viewBox="0 0 24 24">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+      <path d="M7 12h10" />
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+      <path d="m9 18 6-6-6-6" />
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24">
+      <path d="m15 18-6-6 6-6" />
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" />
+    </symbol>
+    <symbol id="i-sliders-horizontal" viewBox="0 0 24 24">
+      <path d="M10 5H3" />
+      <path d="M12 19H3" />
+      <path d="M14 3v4" />
+      <path d="M16 17v4" />
+      <path d="M21 12h-9" />
+      <path d="M21 19h-5" />
+      <path d="M21 5h-7" />
+      <path d="M8 10v4" />
+      <path d="M8 12H3" />
+    </symbol>
+    <symbol id="i-layout-grid" viewBox="0 0 24 24">
+      <rect width="7" height="7" x="3" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="14" rx="1" />
+      <rect width="7" height="7" x="3" y="14" rx="1" />
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <path d="M3 5h.01" />
+      <path d="M3 12h.01" />
+      <path d="M3 19h.01" />
+      <path d="M8 5h13" />
+      <path d="M8 12h13" />
+      <path d="M8 19h13" />
+    </symbol>
+    <symbol id="i-pencil-line" viewBox="0 0 24 24">
+      <path d="M13 21h8" />
+      <path d="m15 5 4 4" />
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+    </symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24">
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    </symbol>
+    <symbol id="i-share-2" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+      <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+    </symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+      <circle cx="5" cy="12" r="1" />
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+      <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M20 6 9 17l-5-5" />
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </symbol>
+    <symbol id="i-image-plus" viewBox="0 0 24 24">
+      <path d="M16 5h6" />
+      <path d="M19 2v6" />
+      <path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5" />
+      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+      <circle cx="9" cy="9" r="2" />
+    </symbol>
+    <symbol id="i-images" viewBox="0 0 24 24">
+      <path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" />
+      <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" />
+      <circle cx="13" cy="7" r="1" fill="currentColor" />
+      <rect x="8" y="2" width="14" height="14" rx="2" />
+    </symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24">
+      <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+      <path d="M20 2v4" />
+      <path d="M22 4h-4" />
+      <circle cx="4" cy="20" r="2" />
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+      <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    </symbol>
+    <symbol id="i-wardrobe" viewBox="0 0 24 24">
+      <path d="M12 2v14" />
+      <path d="M16 9h.01" />
+      <path d="M20 16H4" />
+      <path d="M20 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18" />
+      <path d="M4 20h16" />
+      <path d="M8 9h.01" />
+    </symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24">
+      <rect width="20" height="5" x="2" y="3" rx="1" />
+      <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+      <path d="M10 12h4" />
+    </symbol>
+    <symbol id="i-package-open" viewBox="0 0 24 24">
+      <path d="M12 22v-9" />
+      <path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z" />
+      <path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13" />
+      <path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z" />
+    </symbol>
+    <symbol id="i-boxes" viewBox="0 0 24 24">
+      <path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z" />
+      <path d="m7 16.5-4.74-2.85" />
+      <path d="m7 16.5 5-3" />
+      <path d="M7 16.5v5.17" />
+      <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z" />
+      <path d="m17 16.5-5-3" />
+      <path d="m17 16.5 4.74-2.85" />
+      <path d="M17 16.5v5.17" />
+      <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z" />
+      <path d="M12 8 7.26 5.15" />
+      <path d="m12 8 4.74-2.85" />
+      <path d="M12 13.5V8" />
+    </symbol>
+    <symbol id="i-refrigerator" viewBox="0 0 24 24">
+      <path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" />
+      <path d="M5 10h14" />
+      <path d="M15 7v6" />
+    </symbol>
+    <symbol id="i-lamp" viewBox="0 0 24 24">
+      <path d="M12 12v6" />
+      <path d="M4.077 10.615A1 1 0 0 0 5 12h14a1 1 0 0 0 .923-1.385l-3.077-7.384A2 2 0 0 0 15 2H9a2 2 0 0 0-1.846 1.23Z" />
+      <path d="M8 20a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z" />
+    </symbol>
+    <symbol id="i-sofa" viewBox="0 0 24 24">
+      <path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3" />
+      <path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" />
+      <path d="M4 18v2" />
+      <path d="M20 18v2" />
+      <path d="M12 4v9" />
+    </symbol>
+    <symbol id="i-cooking-pot" viewBox="0 0 24 24">
+      <path d="M2 12h20" />
+      <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+      <path d="m4 8 16-4" />
+      <path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8" />
+    </symbol>
+    <symbol id="i-bed-double" viewBox="0 0 24 24">
+      <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" />
+      <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" />
+      <path d="M12 4v6" />
+      <path d="M2 18h20" />
+    </symbol>
+    <symbol id="i-bath" viewBox="0 0 24 24">
+      <path d="M10 4 8 6" />
+      <path d="M17 19v2" />
+      <path d="M2 12h20" />
+      <path d="M7 19v2" />
+      <path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" />
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24">
+      <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+      <path d="M7 7h10v10" />
+      <path d="M7 17 17 7" />
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </symbol>
+    <symbol id="i-corner-down-right" viewBox="0 0 24 24">
+      <path d="m15 10 5 5-5 5" />
+      <path d="M4 4v7a4 4 0 0 0 4 4h12" />
+    </symbol>
+    <symbol id="i-move-right" viewBox="0 0 24 24">
+      <path d="m18 8 4 4-4 4" />
+      <path d="M2 12h20" />
+    </symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </symbol>
+    <symbol id="i-clock-3" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6h4" />
+    </symbol>
+    <symbol id="i-calendar-days" viewBox="0 0 24 24">
+      <path d="M8 2v3" />
+      <path d="M16 2v3" />
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M8 13h.01" />
+      <path d="M12 13h.01" />
+      <path d="M16 13h.01" />
+      <path d="M8 17h.01" />
+      <path d="M12 17h.01" />
+      <path d="M16 17h.01" />
+    </symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24">
+      <path d="M12 10v6" />
+      <path d="M9 13h6" />
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24">
+      <path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" />
+      <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" />
+    </symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24">
+      <path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" />
+      <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" />
+      <path d="M5 21h14" />
+    </symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24">
+      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+    </symbol>
+    <symbol id="i-maximize-2" viewBox="0 0 24 24">
+      <path d="M15 3h6v6" />
+      <path d="m21 3-7 7" />
+      <path d="m3 21 7-7" />
+      <path d="M9 21H3v-6" />
+    </symbol>
+    <symbol id="i-arrow-down-left" viewBox="0 0 24 24">
+      <path d="M17 7 7 17" />
+      <path d="M17 17H7V7" />
+    </symbol>
+    <symbol id="i-arrow-up-left" viewBox="0 0 24 24">
+      <path d="M7 17V7h10" />
+      <path d="M17 17 7 7" />
+    </symbol>
+  </defs>
+</svg>
+<div class="screen" id="screen-locations">
+  <div class="statusbar">
+    <span class="time">9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0.4" width="3" height="11.6" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.4a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7Zm-3.2-3.9a4.8 4.8 0 0 1 6.4 0l1.2-1.3a6.6 6.6 0 0 0-8.8 0l1.2 1.3Zm-2.5-2.7a8.3 8.3 0 0 1 11.4 0l1.2-1.3a10.1 10.1 0 0 0-13.8 0l1.2 1.3Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.6" y="0.6" width="22" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4"/><rect x="2.2" y="2.2" width="18.8" height="7.6" rx="2"/><path d="M24 4.2v3.6c.9-.3 1.4-.9 1.4-1.8s-.5-1.5-1.4-1.8Z" opacity=".5"/></svg>
+    </div>
+  </div>
+
+  <main class="lc-content">
+    <div class="lc-head">
+      <div>
+        <div class="eyebrow"><span class="live-dot"></span>Space Manager</div>
+        <h1 class="lc-title serif">存放地点</h1>
+      </div>
+      <span class="lc-new"><svg class="ic"><use href="#i-plus"/></svg>新建</span>
+    </div>
+    <div class="lc-sub"><span><b>4</b> 个房间</span><i>·</i><span><b>15</b> 个存放地点</span><i>·</i><span><b>128</b> 件物品</span></div>
+
+    <section class="lc-overview">
+      <div class="lc-ov-top">
+        <div>
+          <div class="cap">全屋收纳分布</div>
+          <div class="big"><span class="num">128</span><span class="unit">件物品，各有归处</span></div>
+        </div>
+        <span class="lc-ov-pill"><svg class="ic"><use href="#i-map-pin"/></svg>15 个地点</span>
+      </div>
+      <div class="lc-bar">
+        <span style="width: 32.8%; background: #2f6b4f;"></span>
+        <span style="width: 28.1%; background: #7ea78b;"></span>
+        <span style="width: 21.9%; background: #c7dc88;"></span>
+        <span style="width: 17.2%; background: #e8a778;"></span>
+      </div>
+      <div class="lc-legend">
+        <span class="li"><i class="dot" style="background:#2f6b4f"></i>客厅<span class="n">42</span></span>
+        <span class="li"><i class="dot" style="background:#7ea78b"></i>卧室<span class="n">36</span></span>
+        <span class="li"><i class="dot" style="background:#c7dc88"></i>厨房<span class="n">28</span></span>
+        <span class="li"><i class="dot" style="background:#e8a778"></i>储物间<span class="n">22</span></span>
+      </div>
+    </section>
+
+    <div class="lc-sec-head">
+      <h2>房间与子空间</h2>
+      <span class="r">点击展开查看</span>
+    </div>
+
+    <div class="lc-rooms">
+      <div class="lc-room open">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-bedroom.jpg" alt="卧室">
+          <div class="lc-room-main">
+            <div class="name">卧室</div>
+            <div class="meta">3 个子空间 · <b>36</b> 件物品</div>
+          </div>
+          <span class="lc-edit"><svg class="ic"><use href="#i-pencil-line"/></svg></span>
+          <span class="lc-toggle up"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+        </div>
+        <div class="lc-subpanel">
+          <div class="lc-sub-row">
+            <span class="lc-ico a"><svg class="ic"><use href="#i-wardrobe"/></svg></span>
+            <span class="sub-name">衣柜</span>
+            <span class="sub-cnt"><b>24</b>件</span>
+            <span class="dots"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+          </div>
+          <div class="lc-sub-row">
+            <span class="lc-ico b"><svg class="ic"><use href="#i-lamp"/></svg></span>
+            <span class="sub-name">床头柜</span>
+            <span class="sub-cnt"><b>6</b>件</span>
+            <span class="dots"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+          </div>
+          <div class="lc-sub-row">
+            <span class="lc-ico c"><svg class="ic"><use href="#i-archive"/></svg></span>
+            <span class="sub-name">床下收纳箱</span>
+            <span class="sub-cnt"><b>6</b>件</span>
+            <span class="dots"><svg class="ic"><use href="#i-ellipsis"/></svg></span>
+          </div>
+          <div class="lc-add-sub"><svg class="ic"><use href="#i-plus"/></svg>添加子空间</div>
+        </div>
+      </div>
+
+      <div class="lc-room collapsed">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-living.jpg" alt="客厅">
+          <div class="lc-room-main">
+            <div class="name">客厅</div>
+            <div class="meta">3 个子空间 · <b>42</b> 件物品</div>
+          </div>
+          <span class="lc-toggle"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+        </div>
+      </div>
+
+      <div class="lc-room collapsed">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-kitchen.jpg" alt="厨房">
+          <div class="lc-room-main">
+            <div class="name">厨房</div>
+            <div class="meta">3 个子空间 · <b>28</b> 件物品</div>
+          </div>
+          <span class="lc-toggle"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+        </div>
+      </div>
+
+      <div class="lc-room collapsed">
+        <div class="lc-room-top">
+          <img src="../../assets/images/loc-storage.jpg" alt="储物间">
+          <div class="lc-room-main">
+            <div class="name">储物间</div>
+            <div class="meta">2 个子空间 · <b>22</b> 件物品</div>
+          </div>
+          <span class="lc-toggle"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="nav">
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-house"/></svg></span>
+      <span>首页</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-package"/></svg></span>
+      <span>物品</span>
+    </div>
+    <div class="nav-fab-wrap">
+      <span class="nav-fab"><svg class="ic"><use href="#i-plus"/></svg></span>
+      <span>录入</span>
+    </div>
+    <div class="nav-item on">
+      <span class="nav-ico"><svg class="ic"><use href="#i-map-pin"/></svg></span>
+      <span>地点</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-user-round"/></svg></span>
+      <span>我的</span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

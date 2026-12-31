@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=390, initial-scale=1">
+  <title>归物 · 物品清单</title>
+  <link rel="stylesheet" href="../base.css">
+  <style>
+    .it-content { position: relative; z-index: 2; padding: 8px 22px 0; }
+
+    .it-head { display: flex; align-items: flex-end; justify-content: space-between; }
+    .it-head .eyebrow { margin-bottom: 7px; }
+    .it-title { font-size: 31px; font-weight: 700; line-height: 1.18; letter-spacing: 0.01em; color: #17261f; }
+    .it-count { display: inline-flex; align-items: baseline; gap: 4px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--surface); border: 1px solid rgba(28, 43, 36, 0.07); box-shadow: 0 6px 14px rgba(35, 52, 40, 0.05); margin-bottom: 5px; }
+    .it-count b { font-size: 13px; font-weight: 700; color: var(--green); letter-spacing: -0.01em; line-height: 1; }
+    .it-count span { font-size: 10px; color: var(--muted); line-height: 1; }
+
+    .it-search { margin-top: 15px; height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: var(--surface); border-radius: 16px; border: 1px solid rgba(28, 43, 36, 0.05); box-shadow: 0 8px 22px rgba(35, 52, 40, 0.07); }
+    .it-search .ic { width: 18px; height: 18px; color: var(--muted); }
+    .it-search .ph { flex: 1; font-size: 12.5px; color: var(--muted); letter-spacing: 0.02em; }
+    .it-search .kbd { display: inline-flex; align-items: center; gap: 4px; font-family: 'Manrope', sans-serif; font-size: 9.5px; font-weight: 600; color: var(--muted); padding: 4px 7px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+    .it-search .kbd .ic { width: 12px; height: 12px; color: var(--green-bright); stroke-width: 2; }
+
+    .it-chips-clip { margin: 15px -22px 0 0; overflow: hidden; }
+    .it-chips { display: flex; gap: 8px; width: max-content; padding-right: 22px; }
+    .it-chip { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(255, 253, 248, 0.72); border: 1px solid rgba(28, 43, 36, 0.08); font-size: 11.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; letter-spacing: 0.02em; }
+    .it-chip .n { font-size: 9.5px; font-weight: 600; color: var(--muted-2); }
+    .it-chip.on { background: var(--green-deep); border-color: var(--green-deep); color: #fff; font-weight: 600; box-shadow: 0 8px 16px rgba(29, 67, 52, 0.24); }
+    .it-chip.on .n { color: var(--lime); }
+
+    .it-filter { display: flex; align-items: center; gap: 8px; margin-top: 11px; }
+    .it-select { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; border-radius: 12px; background: var(--surface); border: 1px solid rgba(28, 43, 36, 0.07); font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+    .it-select .ic { width: 13px; height: 13px; color: var(--green); stroke-width: 1.9; }
+    .it-select .ic.down { width: 12px; height: 12px; color: var(--muted); margin-left: 1px; }
+    .it-view { margin-left: auto; display: flex; gap: 2px; padding: 3px; height: 34px; border-radius: 12px; background: var(--surface); border: 1px solid rgba(28, 43, 36, 0.07); }
+    .it-view span { width: 27px; height: 26px; border-radius: 9px; display: grid; place-items: center; color: var(--muted-2); }
+    .it-view .ic { width: 15px; height: 15px; stroke-width: 1.9; }
+    .it-view .on { background: var(--green-soft); color: var(--green); }
+
+    .it-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .it-card { background: var(--surface); border-radius: 22px; padding: 8px 8px 11px; border: 1px solid rgba(28, 43, 36, 0.05); box-shadow: 0 10px 24px rgba(35, 52, 40, 0.08); }
+    .it-thumb { position: relative; height: 124px; border-radius: 16px; overflow: hidden; background: var(--surface-3); }
+    .it-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .it-thumb .cat { position: absolute; top: 8px; left: 8px; height: 22px; padding: 0 8px; font-size: 9.5px; font-weight: 600; color: #fff; background: rgba(20, 34, 26, 0.44); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 999px; display: inline-flex; align-items: center; }
+    .it-thumb .qty { position: absolute; top: 8px; right: 8px; height: 22px; padding: 0 8px; font-size: 9.5px; font-weight: 700; color: var(--green-deep); background: var(--lime); border-radius: 999px; display: inline-flex; align-items: center; letter-spacing: 0.02em; box-shadow: 0 4px 10px rgba(22, 40, 30, 0.16); }
+    .it-body { padding: 10px 4px 0; }
+    .it-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.3; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .it-loc { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+    .it-loc .ic { width: 11px; height: 11px; color: var(--green-bright); stroke-width: 2; }
+    .it-loc span { overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.01em; }
+
+    .it-fade { position: absolute; left: 0; right: 0; bottom: 80px; height: 52px; z-index: 40; pointer-events: none; background: linear-gradient(to bottom, rgba(244, 241, 232, 0) 0%, rgba(244, 241, 232, 0.92) 72%, var(--bg) 100%); }
+  </style>
+</head>
+<body class="single">
+<!-- @SPRITE@ -->
+<div class="screen" id="screen-items">
+  <div class="statusbar">
+    <span class="time">9:41</span>
+    <div class="sb-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.6" y="5.6" width="3" height="6.4" rx="1"/><rect x="9.2" y="3" width="3" height="9" rx="1"/><rect x="13.8" y="0.4" width="3" height="11.6" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.4a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7Zm-3.2-3.9a4.8 4.8 0 0 1 6.4 0l1.2-1.3a6.6 6.6 0 0 0-8.8 0l1.2 1.3Zm-2.5-2.7a8.3 8.3 0 0 1 11.4 0l1.2-1.3a10.1 10.1 0 0 0-13.8 0l1.2 1.3Z"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12"><rect x="0.6" y="0.6" width="22" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4"/><rect x="2.2" y="2.2" width="18.8" height="7.6" rx="2"/><path d="M24 4.2v3.6c.9-.3 1.4-.9 1.4-1.8s-.5-1.5-1.4-1.8Z" opacity=".5"/></svg>
+    </div>
+  </div>
+
+  <main class="it-content">
+    <div class="it-head">
+      <div>
+        <div class="eyebrow"><span class="live-dot"></span>Item Archive</div>
+        <h1 class="it-title serif">物品清单</h1>
+      </div>
+      <div class="it-count"><b class="num">128</b><span>件在册</span></div>
+    </div>
+
+    <div class="it-search">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <span class="ph">搜索物品名称、标签或备注</span>
+      <span class="kbd"><svg class="ic"><use href="#i-camera"/></svg>拍照录入</span>
+    </div>
+
+    <div class="it-chips-clip">
+      <div class="it-chips">
+        <span class="it-chip on">全部 <span class="n">128</span></span>
+        <span class="it-chip">衣物 <span class="n">36</span></span>
+        <span class="it-chip">药品 <span class="n">16</span></span>
+        <span class="it-chip">数码 <span class="n">20</span></span>
+        <span class="it-chip">工具 <span class="n">18</span></span>
+        <span class="it-chip">书籍 <span class="n">22</span></span>
+        <span class="it-chip">日用 <span class="n">10</span></span>
+      </div>
+    </div>
+
+    <div class="it-filter">
+      <span class="it-select"><svg class="ic"><use href="#i-map-pin"/></svg>全部地点<svg class="ic down"><use href="#i-chevron-down"/></svg></span>
+      <span class="it-select">最新收纳<svg class="ic down"><use href="#i-chevron-down"/></svg></span>
+      <span class="it-view">
+        <span class="on"><svg class="ic"><use href="#i-layout-grid"/></svg></span>
+        <span><svg class="ic"><use href="#i-list"/></svg></span>
+      </span>
+    </div>
+
+    <div class="it-grid">
+      <article class="it-card">
+        <div class="it-thumb">
+          <img src="../../assets/images/item-jacket.jpg" alt="鹅绒羽绒服">
+          <span class="cat">衣物</span>
+          <span class="qty num">× 2</span>
+        </div>
+        <div class="it-body">
+          <div class="it-name">鹅绒羽绒服</div>
+          <div class="it-loc"><svg class="ic"><use href="#i-map-pin"/></svg><span>卧室 · 衣柜顶层</span></div>
+        </div>
+      </article>
+
+      <article class="it-card">
+        <div class="it-thumb">
+          <img src="../../assets/images/item-medicine.jpg" alt="家庭医药箱">
+          <span class="cat">药品</span>
+        </div>
+        <div class="it-body">
+          <div class="it-name">家庭医药箱</div>
+          <div class="it-loc"><svg class="ic"><use href="#i-map-pin"/></svg><span>卫生间 · 镜柜下层</span></div>
+        </div>
+      </article>
+
+      <article class="it-card">
+        <div class="it-thumb">
+          <img src="../../assets/images/item-cables.jpg" alt="数码配件盒">
+          <span class="cat">数码</span>
+        </div>
+        <div class="it-body">
+          <div class="it-name">数码配件盒</div>
+          <div class="it-loc"><svg class="ic"><use href="#i-map-pin"/></svg><span>书房 · 书桌抽屉</span></div>
+        </div>
+      </article>
+
+      <article class="it-card">
+        <div class="it-thumb">
+          <img src="../../assets/images/item-tools.jpg" alt="工具箱">
+          <span class="cat">工具</span>
+        </div>
+        <div class="it-body">
+          <div class="it-name">工具箱</div>
+          <div class="it-loc"><svg class="ic"><use href="#i-map-pin"/></svg><span>储物间 · 货架三层</span></div>
+        </div>
+      </article>
+
+      <article class="it-card">
+        <div class="it-thumb">
+          <img src="../../assets/images/item-suitcase.jpg" alt="20寸登机箱">
+          <span class="cat">出行</span>
+        </div>
+        <div class="it-body">
+          <div class="it-name">20寸登机箱</div>
+          <div class="it-loc"><svg class="ic"><use href="#i-map-pin"/></svg><span>储物间 · 货架顶层</span></div>
+        </div>
+      </article>
+
+      <article class="it-card">
+        <div class="it-thumb">
+          <img src="../../assets/images/item-books.jpg" alt="绘本与积木">
+          <span class="cat">儿童</span>
+        </div>
+        <div class="it-body">
+          <div class="it-name">绘本与积木</div>
+          <div class="it-loc"><svg class="ic"><use href="#i-map-pin"/></svg><span>儿童房 · 矮柜</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <div class="it-fade"></div>
+
+  <nav class="nav">
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-house"/></svg></span>
+      <span>首页</span>
+    </div>
+    <div class="nav-item on">
+      <span class="nav-ico"><svg class="ic"><use href="#i-package"/></svg></span>
+      <span>物品</span>
+    </div>
+    <div class="nav-fab-wrap">
+      <span class="nav-fab"><svg class="ic"><use href="#i-plus"/></svg></span>
+      <span>录入</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-map-pin"/></svg></span>
+      <span>地点</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-ico"><svg class="ic"><use href="#i-user-round"/></svg></span>
+      <span>我的</span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

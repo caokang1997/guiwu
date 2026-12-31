@@ -1,0 +1,55 @@
+@model ManageLocationsVm
+@{
+    ViewData["Title"] = "存放地点";
+    ViewData["Active"] = "locations";
+}
+
+<section class="m-page-head">
+    <div>
+        <p class="m-eyebrow">SPACE MANAGER</p>
+        <h1>存放地点</h1>
+        <p class="m-sub">@Model.Tree.RoomCount 个房间 · @Model.Tree.LocationCount 个存放地点 · @Model.Tree.TotalItemQuantity 件物品 · @Model.Tree.TotalItemRecords 条记录。地点最多支持三级：房间 › 子空间 › 具体位置。</p>
+    </div>
+    <a class="m-btn primary" href="/h5/#/pages/locations/index">去 H5 维护地点</a>
+</section>
+
+<section class="m-card m-table-card">
+    <div class="m-table-wrap">
+        <table class="m-table m-tree-table">
+            <thead>
+                <tr>
+                    <th>地点</th>
+                    <th>层级 / 类型</th>
+                    <th>直接存放</th>
+                    <th>含子空间合计</th>
+                    <th>子空间数</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr class="@(row.Depth == 0 ? "is-room" : null)">
+                        <td>
+                            <div class="m-tree-name" style="padding-left:@(row.Depth * 24)px">
+                                @if (row.Depth > 0)
+                                {
+                                    <span class="m-branch">└</span>
+                                }
+                                <b>@row.Name</b>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="m-tag @(row.Depth == 0 ? "green" : null)">@(row.Depth == 0 ? "房间" : $"第 {row.Depth + 1} 级")</span>
+                            <span class="m-muted"> @LocationTypes.DisplayName(row.Type)</span>
+                        </td>
+                        <td class="m-num">@row.DirectItemCount 件</td>
+                        <td class="m-num">@row.ItemCount 件</td>
+                        <td class="m-muted">@row.DescendantCount 个</td>
+                        <td class="m-muted m-note">@(row.Note ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
