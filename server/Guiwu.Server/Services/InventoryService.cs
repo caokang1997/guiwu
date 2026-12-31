@@ -201,7 +201,8 @@ public class InventoryService(AppDbContext db)
 
     // ---------------------------------------------------------------- 物品
 
-    public async Task<ItemListDto> GetItemsAsync(string? q, string? category, int? locationId, string? sort)
+    public async Task<ItemListDto> GetItemsAsync(
+        string? q, string? category, int? locationId, string? sort, int? page = null, int? pageSize = null)
     {
         var snapshot = await LoadSnapshotAsync();
         var items = await db.Items.AsNoTracking()
@@ -253,12 +254,24 @@ public class InventoryService(AppDbContext db)
             _ => list.OrderByDescending(x => x.UpdatedAt).ThenByDescending(x => x.Id).ToList()
         };
 
+        var total = list.Count;
+        var usePaging = pageSize.HasValue && pageSize.Value > 0;
+        var currentPage = usePaging ? Math.Max(1, page ?? 1) : 1;
+        var currentPageSize = usePaging ? Math.Clamp(pageSize!.Value, 1, 100) : total;
+        var pagedItems = usePaging
+            ? list.Skip((currentPage - 1) * currentPageSize).Take(currentPageSize).ToList()
+            : list;
+        var hasMore = usePaging && currentPage * currentPageSize < total;
+
         return new ItemListDto(
-            Total: list.Count,
+            Total: total,
             TotalQuantity: totalQuantity,
             FilteredQuantity: filteredQuantity,
             Categories: categories,
-            Items: list.Select(item => ToSummary(item, snapshot)).ToArray());
+            Items: pagedItems.Select(item => ToSummary(item, snapshot)).ToArray(),
+            Page: currentPage,
+            PageSize: currentPageSize,
+            HasMore: hasMore);
     }
 
     public async Task<ItemDetailDto?> GetItemAsync(int id)

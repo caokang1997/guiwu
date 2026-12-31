@@ -13,6 +13,9 @@ const SORTS = [
   { value: 'quantity', label: '数量最多' }
 ]
 
+// 每次加载 12 条（网格视图 6 行），滚动到底部附近自动加载下一页
+const PAGE_SIZE = 12
+
 function safeDecode(value?: string): string {
   if (!value) return ''
   try {
@@ -26,13 +29,12 @@ export default function ItemsPage() {
   const router = useRouter()
   const initialQ = safeDecode(router.params.q)
   const initialLocation = Number(router.params.locationId)
+  const initialLocationId = Number.isFinite(initialLocation) && initialLocation > 0 ? initialLocation : null
 
   const [keyword, setKeyword] = useState(initialQ)
   const [debouncedQ, setDebouncedQ] = useState(initialQ)
   const [category, setCategory] = useState('全部')
-  const [locationId, setLocationId] = useState<number | null>(
-    Number.isFinite(initialLocation) && initialLocation > 0 ? initialLocation : null
-  )
+  const [locationId, setLocationId] = useState<number | null>(initialLocationId)
   const [sort, setSort] = useState('recent')
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [tree, setTree] = useState<LocationNode[]>([])
@@ -41,28 +43,105 @@ export default function ItemsPage() {
   const [error, setError] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [loadMoreError, setLoadMoreError] = useState('')
 
   const requestSeq = useRef(0)
+  const pageRef = useRef(1)
+  const hasMoreRef = useRef(false)
+  const loadingMoreRef = useRef(false)
+  const queryRef = useRef({
+    q: initialQ,
+    category: '全部',
+    locationId: initialLocationId as number | null,
+    sort: 'recent'
+  })
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  const loadMoreRef = useRef<() => void>(() => {})
+  const hasShownRef = useRef(false)
 
   const loadItems = async (overrides?: { q?: string; category?: string; locationId?: number | null; sort?: string }) => {
     const seq = ++requestSeq.current
     const params = {
-      q: overrides?.q ?? debouncedQ,
+      q: (overrides?.q ?? debouncedQ).trim(),
       category: overrides?.category ?? category,
       locationId: overrides?.locationId !== undefined ? overrides.locationId : locationId,
       sort: overrides?.sort ?? sort
     }
+    queryRef.current = params
+    pageRef.current = 1
+    hasMoreRef.current = false
+    loadingMoreRef.current = false
+    // 筛选/搜索/排序变化后从顶部重新开始看第一页
+    scrollToTop()
+    setHasMore(false)
+    setLoadingMore(false)
+    setLoadMoreError('')
     setLoading(true)
     setError('')
     try {
-      const res = await api.getItems(params)
-      if (seq === requestSeq.current) setResult(res)
+      const res = await api.getItems({ ...params, page: 1, pageSize: PAGE_SIZE })
+      if (seq === requestSeq.current) {
+        setResult(res)
+        pageRef.current = res.page ?? 1
+        hasMoreRef.current = !!res.hasMore
+        setHasMore(!!res.hasMore)
+      }
     } catch (e) {
       if (seq === requestSeq.current) setError(e instanceof Error ? e.message : '加载失败，请稍后重试')
     } finally {
       if (seq === requestSeq.current) setLoading(false)
     }
   }
+
+  const loadMore = async () => {
+    if (loadingMoreRef.current || !hasMoreRef.current) return
+    const seq = requestSeq.current
+    const nextPage = pageRef.current + 1
+    loadingMoreRef.current = true
+    setLoadingMore(true)
+    setLoadMoreError('')
+    try {
+      const res = await api.getItems({ ...queryRef.current, page: nextPage, pageSize: PAGE_SIZE })
+      if (seq !== requestSeq.current) return
+      setResult((prev) => {
+        if (!prev) return res
+        const seen = new Set(prev.items.map((item) => item.id))
+        const appended = res.items.filter((item) => !seen.has(item.id))
+        return { ...res, items: [...prev.items, ...appended] }
+      })
+      pageRef.current = res.page ?? nextPage
+      hasMoreRef.current = !!res.hasMore
+      setHasMore(!!res.hasMore)
+    } catch (e) {
+      if (seq === requestSeq.current) {
+        setLoadMoreError(e instanceof Error ? e.message : '加载更多失败，请稍后重试')
+      }
+    } finally {
+      if (seq === requestSeq.current) {
+        loadingMoreRef.current = false
+        setLoadingMore(false)
+      }
+    }
+  }
+  loadMoreRef.current = loadMore
+
+  // 滚动到列表底部附近时自动加载下一页（窗口滚动，root 为视口）
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !loadMoreError) {
+          loadMoreRef.current()
+        }
+      },
+      { root: null, rootMargin: '0px 0px 280px 0px', threshold: 0 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [result, view, loading, loadingMore, loadMoreError])
 
   const refreshTree = async () => {
     try {
@@ -85,7 +164,13 @@ export default function ItemsPage() {
 
   useDidShow(() => {
     scrollToTop()
-    loadItems()
+    // 首次进入由上面的 useEffect 负责加载，避免首屏重复请求第一页；
+    // 从详情页返回等再次显示时刷新第一页。
+    if (hasShownRef.current) {
+      loadItems()
+    } else {
+      hasShownRef.current = true
+    }
     refreshTree()
   })
 
@@ -306,7 +391,7 @@ export default function ItemsPage() {
                 <button key={item.id} type='button' className='it-card' onClick={() => openDetail(item.id)}>
                   <div className='it-thumb'>
                     {item.coverImage ? (
-                      <img src={assetUrl(item.coverImage)} alt={item.name} />
+                      <img src={assetUrl(item.coverImage)} alt={item.name} loading='lazy' decoding='async' />
                     ) : (
                       <div className={`thumb-ph tone-${meta.tone}`}>
                         <Icon name={meta.icon} />
@@ -336,7 +421,7 @@ export default function ItemsPage() {
                 <button key={item.id} type='button' className='it-row' onClick={() => openDetail(item.id)}>
                   <div className='it-row-thumb'>
                     {item.coverImage ? (
-                      <img src={assetUrl(item.coverImage)} alt={item.name} />
+                      <img src={assetUrl(item.coverImage)} alt={item.name} loading='lazy' decoding='async' />
                     ) : (
                       <div className={`thumb-ph tone-${meta.tone}`}>
                         <Icon name={meta.icon} />
@@ -359,6 +444,34 @@ export default function ItemsPage() {
                 </button>
               )
             })}
+          </div>
+        )}
+
+        {result && result.items.length > 0 && !loading && (
+          <div className='it-tail'>
+            {loadingMore && (
+              <div className='it-tail-loading'>
+                <span className='gw-spinner' />
+                <span>正在加载更多…</span>
+              </div>
+            )}
+            {!loadingMore && loadMoreError && (
+              <div className='it-tail-error'>
+                <span>{loadMoreError}</span>
+                <button type='button' className='it-more-btn' onClick={loadMore}>
+                  重试
+                </button>
+              </div>
+            )}
+            {!loadingMore && !loadMoreError && hasMore && (
+              <button type='button' className='it-more-btn' onClick={loadMore}>
+                加载更多 · 已显示 {result.items.length} / {result.total} 条
+              </button>
+            )}
+            {!loadingMore && !loadMoreError && !hasMore && (
+              <div className='it-tail-end'>已显示全部 {result.items.length} 条</div>
+            )}
+            {hasMore && <div ref={sentinelRef} className='it-sentinel' aria-hidden='true' />}
           </div>
         )}
       </main>

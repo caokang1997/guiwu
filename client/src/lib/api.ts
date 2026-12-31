@@ -77,6 +77,9 @@ export interface ItemListResult {
   filteredQuantity: number
   categories: CategoryCount[]
   items: ItemSummary[]
+  page?: number
+  pageSize?: number
+  hasMore?: boolean
 }
 
 export interface HomeSpace {
@@ -186,6 +189,8 @@ export interface ItemQuery {
   category?: string
   locationId?: number | null
   sort?: string
+  page?: number
+  pageSize?: number
 }
 
 async function readError(res: Response): Promise<ApiError> {
@@ -247,7 +252,9 @@ export const api = {
         q: query.q?.trim() || undefined,
         category: query.category && query.category !== '全部' ? query.category : undefined,
         locationId: query.locationId ?? undefined,
-        sort: query.sort
+        sort: query.sort,
+        page: query.page,
+        pageSize: query.pageSize
       })}`
     ),
 

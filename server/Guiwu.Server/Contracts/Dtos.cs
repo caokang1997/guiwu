@@ -43,7 +43,10 @@ public record ItemListDto(
     int TotalQuantity,
     int FilteredQuantity,
     CategoryCountDto[] Categories,
-    ItemSummaryDto[] Items);
+    ItemSummaryDto[] Items,
+    int Page,
+    int PageSize,
+    bool HasMore);
 
 public record HomeSpaceDto(
     int Id,

@@ -8,14 +8,16 @@ namespace Guiwu.Server.Controllers.Api;
 [Route("api/items")]
 public class ItemsApiController(InventoryService inventory) : ControllerBase
 {
-    /// <summary>物品清单，支持关键词、分类、地点（含子空间）筛选与排序。</summary>
+    /// <summary>物品清单，支持关键词、分类、地点（含子空间）筛选、排序与分页（page / pageSize）。</summary>
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery] string? q,
         [FromQuery] string? category,
         [FromQuery] int? locationId,
-        [FromQuery] string? sort)
-        => Ok(await inventory.GetItemsAsync(q, category, locationId, sort));
+        [FromQuery] string? sort,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize)
+        => Ok(await inventory.GetItemsAsync(q, category, locationId, sort, page, pageSize));
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id)

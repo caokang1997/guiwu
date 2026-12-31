@@ -2,6 +2,7 @@
 **/bin/
 **/obj/
 server/Guiwu.Server/App_Data/*.db*
+server/Guiwu.Server/publish
 
 # 用户上传的照片（保留目录占位）
 server/Guiwu.Server/wwwroot/uploads/items/*
