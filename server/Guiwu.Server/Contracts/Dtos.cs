@@ -151,4 +151,6 @@ public class SaveLocationRequest
     public string? Type { get; set; }
     public int? ParentId { get; set; }
     public string? Note { get; set; }
+    /// <summary>地点图片地址；传空或 null 表示不设置 / 移除图片。</summary>
+    public string? CoverImage { get; set; }
 }

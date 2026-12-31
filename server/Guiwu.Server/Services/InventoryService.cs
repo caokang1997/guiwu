@@ -564,6 +564,7 @@ public class InventoryService(AppDbContext db)
         var snapshot = await LoadSnapshotAsync();
         var (name, note) = ValidateLocationText(request);
         var (parentId, type) = ResolveParentAndType(request, snapshot);
+        var coverImage = NormalizeCoverImage(request.CoverImage);
         var sortOrder = snapshot.ChildrenOf(parentId ?? 0).Select(x => x.SortOrder).DefaultIfEmpty(0).Max() + 1;
 
         var now = DateTime.Now;
@@ -573,7 +574,7 @@ public class InventoryService(AppDbContext db)
             Type = type,
             ParentId = parentId,
             Note = note,
-            CoverImage = null,
+            CoverImage = coverImage,
             SortOrder = sortOrder,
             CreatedAt = now,
             UpdatedAt = now
@@ -595,6 +596,7 @@ public class InventoryService(AppDbContext db)
 
         var (name, note) = ValidateLocationText(request);
         var (newParentId, requestedType) = ResolveParentAndType(request, snapshot);
+        var coverImage = NormalizeCoverImage(request.CoverImage);
 
         if (newParentId.HasValue)
         {
@@ -612,6 +614,7 @@ public class InventoryService(AppDbContext db)
         var parentChanged = location.ParentId != newParentId;
         location.Name = name;
         location.Note = note;
+        location.CoverImage = coverImage;
         location.ParentId = newParentId;
         location.Type = newParentId.HasValue ? requestedType : LocationTypes.Room;
         if (parentChanged)
@@ -651,6 +654,18 @@ public class InventoryService(AppDbContext db)
         if (note.Length > 120) throw new InventoryException(400, "备注说明最多 120 个字。");
         return (name, note.Length == 0 ? null : note);
     }
+
+    /// <summary>校验并规范地点图片地址；空白表示移除图片。</summary>
+    private static string? NormalizeCoverImage(string? raw)
+    {
+        var url = (raw ?? string.Empty).Trim();
+        if (url.Length == 0) return null;
+        if (url.Length > MaxCoverImageLength || !IsAllowedPhotoUrl(url))
+            throw new InventoryException(400, "地点图片地址不合法。");
+        return url;
+    }
+
+    private const int MaxCoverImageLength = 200;
 
     private static (int? ParentId, string Type) ResolveParentAndType(SaveLocationRequest request, Snapshot snapshot)
     {

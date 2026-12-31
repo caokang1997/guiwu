@@ -16,7 +16,7 @@ public class UploadsApiController(IWebHostEnvironment env) : ControllerBase
         [".gif"] = "image/gif"
     };
 
-    /// <summary>上传一张物品照片（multipart/form-data，字段名 file），返回可直接保存的地址。</summary>
+    /// <summary>上传一张照片（物品照片与地点图片通用；multipart/form-data，字段名 file），返回可直接保存的地址。</summary>
     [HttpPost("image")]
     [RequestSizeLimit(MaxFileBytes + 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxFileBytes + 1024 * 1024)]

@@ -1,6 +1,7 @@
 // 归物 GUIWU · 后端接口封装
 // 开发环境通过 TARO_APP_API_BASE 指向 http://localhost:5080；
 // 生产环境同源部署在 /h5/，接口走相对路径。
+import { compressImageFile } from './media'
 
 export const API_BASE: string = (process.env.TARO_APP_API_BASE || '').replace(/\/+$/, '')
 
@@ -182,6 +183,7 @@ export interface LocationPayload {
   type: string
   parentId: number | null
   note?: string | null
+  coverImage?: string | null
 }
 
 export interface ItemQuery {
@@ -284,8 +286,10 @@ export const api = {
   deleteLocation: (id: number) => request<void>(`/api/locations/${id}`, { method: 'DELETE' }),
 
   uploadImage: async (file: File): Promise<string> => {
+    // 物品照片与地点图片统一在上传前压缩（1600px 内 JPEG，约 0.8 质量，控制在 1.5MB 内）
+    const compressed = await compressImageFile(file)
     const form = new FormData()
-    form.append('file', file, file.name || 'photo.jpg')
+    form.append('file', compressed, compressed.name || 'photo.jpg')
     let res: Response
     try {
       res = await fetch(`${API_BASE}/api/uploads/image`, { method: 'POST', body: form })

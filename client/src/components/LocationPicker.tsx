@@ -10,6 +10,10 @@ interface LocationPickerProps {
   title?: string
   /** 传入后在第一行提供“全部地点 / 不限地点”选项 */
   allLabel?: string
+  /** 第一行“全部”选项的副标题 */
+  allSubtitle?: string
+  /** 过滤可选地点（例如选择上级地点时排除自身、后代或超出三级深度的节点） */
+  filter?: (node: LocationNode, depth: number) => boolean
   onSelectAll?: () => void
   onClose: () => void
   onSelect: (node: LocationNode) => void
@@ -22,6 +26,8 @@ export function LocationPicker({
   value,
   title = '选择存放地点',
   allLabel,
+  allSubtitle = '不限房间与子空间',
+  filter,
   onSelectAll,
   onClose,
   onSelect
@@ -32,7 +38,10 @@ export function LocationPicker({
     if (visible) setKeyword('')
   }, [visible])
 
-  const flat = useMemo(() => flattenTree(tree), [tree])
+  const flat = useMemo(() => {
+    const all = flattenTree(tree)
+    return filter ? all.filter(({ node, depth }) => filter(node, depth)) : all
+  }, [tree, filter])
 
   const rows = useMemo(() => {
     const key = keyword.trim().toLowerCase()
@@ -89,7 +98,7 @@ export function LocationPicker({
               </span>
               <span className="gw-picker-main">
                 <b>{allLabel}</b>
-                <span>不限房间与子空间</span>
+                <span>{allSubtitle}</span>
               </span>
               {value == null && (
                 <span className="gw-picker-check">

@@ -381,6 +381,12 @@
   background: var(--lime-soft);
   color: #5c7726;
 }
+.lc-ico.lc-ico-img {
+  display: block;
+  object-fit: cover;
+  background: var(--green-soft);
+  box-shadow: 0 3px 8px rgba(35, 52, 40, 0.12);
+}
 .lc-sub-row .sub-main {
   flex: 1;
   min-width: 0;

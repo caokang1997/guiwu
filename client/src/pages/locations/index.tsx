@@ -169,7 +169,7 @@ export default function LocationsPage() {
                 const open = expandedId === room.id
                 const rows = subRowsByRoom[room.id] || []
                 const cover = room.coverImage ? (
-                  <img src={assetUrl(room.coverImage)} alt={room.name} />
+                  <img src={assetUrl(room.coverImage)} alt={room.name} loading='lazy' decoding='async' />
                 ) : (
                   <span className='lc-room-ph'>
                     <Icon name='house' />
@@ -249,9 +249,19 @@ export default function LocationsPage() {
                                 <Icon name='corner-down-right' />
                               </span>
                             )}
-                            <span className={`lc-ico ${subTone(node.type)}`}>
-                              <Icon name={meta.icon} />
-                            </span>
+                            {node.coverImage ? (
+                              <img
+                                className='lc-ico lc-ico-img'
+                                src={assetUrl(node.coverImage)}
+                                alt={node.name}
+                                loading='lazy'
+                                decoding='async'
+                              />
+                            ) : (
+                              <span className={`lc-ico ${subTone(node.type)}`}>
+                                <Icon name={meta.icon} />
+                              </span>
+                            )}
                             <span className='sub-main'>
                               <span className='sub-name'>{node.name}</span>
                               {depth > 0 && <span className='sub-path'>{node.path.slice(-2, -1)[0]?.name || ''} 内</span>}

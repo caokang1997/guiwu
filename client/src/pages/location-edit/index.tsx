@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Taro, { useDidShow, useRouter } from '@tarojs/taro'
-import { api, type LocationNode } from '../../lib/api'
+import { api, assetUrl, type LocationNode } from '../../lib/api'
+import { pickImageFiles } from '../../lib/media'
 import { Icon } from '../../components/Icon'
+import { LocationPicker } from '../../components/LocationPicker'
 import {
   EDITABLE_TYPES,
   LOCATION_FORM_SNAPSHOT_KEY,
   PENDING_LOCATION_KEY,
+  breadcrumbNames,
   flattenTree,
   locationTypeMeta,
   scrollToTop
@@ -23,6 +26,7 @@ interface LocationSnapshot {
   type: string
   itemCount: number
   originalDepth: number
+  coverImage: string | null
   at: number
 }
 
@@ -65,15 +69,17 @@ export default function LocationEditPage() {
     !isEdit && parentParam && Number.isFinite(parentParam) && parentParam > 0 ? parentParam : null
   )
   const [type, setType] = useState('wardrobe')
+  const [coverImage, setCoverImage] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
   const [itemCount, setItemCount] = useState(0)
   const [originalDepth, setOriginalDepth] = useState(1)
   const [tree, setTree] = useState<LocationNode[]>([])
   const [loading, setLoading] = useState(isEdit)
   const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [parentPickerOpen, setParentPickerOpen] = useState(false)
 
   const loadedRef = useRef(false)
-  const chipsRef = useRef<HTMLDivElement | null>(null)
 
   const refreshTree = async () => {
     try {
@@ -94,6 +100,7 @@ export default function LocationEditPage() {
       setNote((detail.note || '').slice(0, 60))
       setParentId(detail.parentId)
       setType(detail.type === 'room' ? 'other' : detail.type)
+      setCoverImage(detail.coverImage || null)
       setItemCount(detail.itemCount)
       setOriginalDepth(detail.path.length)
     } catch (e) {
@@ -105,7 +112,7 @@ export default function LocationEditPage() {
 
   const saveSnapshot = () => {
     if (!isEdit) return
-    const snapshot: LocationSnapshot = { name, note, parentId, type, itemCount, originalDepth, at: Date.now() }
+    const snapshot: LocationSnapshot = { name, note, parentId, type, itemCount, originalDepth, coverImage, at: Date.now() }
     try {
       Taro.setStorageSync(LOCATION_FORM_SNAPSHOT_KEY, snapshot)
     } catch {
@@ -123,6 +130,7 @@ export default function LocationEditPage() {
         setNote(typeof snapshot.note === 'string' ? snapshot.note.slice(0, 60) : '')
         setParentId(typeof snapshot.parentId === 'number' ? snapshot.parentId : null)
         setType(typeof snapshot.type === 'string' && snapshot.type ? snapshot.type : 'other')
+        setCoverImage(typeof snapshot.coverImage === 'string' && snapshot.coverImage ? snapshot.coverImage : null)
         setItemCount(Number(snapshot.itemCount) || 0)
         setOriginalDepth(Math.max(1, Math.min(3, Number(snapshot.originalDepth) || 1)))
         loadedRef.current = true
@@ -143,27 +151,26 @@ export default function LocationEditPage() {
     return collectSubtreeIds(tree, editId) || new Set<number>([editId])
   }, [tree, editId, isEdit])
 
-  // 可选上级：排除自己与自己的所有后代，避免形成环
+  // 编辑时该地点自身的子树高度（叶子为 0）：决定它可以被移动到哪些上级下
+  const editHeight = useMemo(() => {
+    if (!isEdit) return 0
+    const ids = collectSubtreeIds(tree, editId)
+    if (!ids) return 0
+    const depths = flat.filter((x) => ids.has(x.node.id)).map((x) => x.depth)
+    return depths.length ? Math.max(...depths) - Math.min(...depths) : 0
+  }, [flat, tree, editId, isEdit])
+
+  // 可选上级：排除自己与所有后代避免成环；同时保证移动后仍不超过三级
   const parentOptions = useMemo(
-    () => flat.filter(({ node }) => !excludedIds.has(node.id)),
-    [flat, excludedIds]
+    () => flat.filter(({ node }) => !excludedIds.has(node.id) && node.path.length + 1 + editHeight <= 3),
+    [flat, excludedIds, editHeight]
   )
 
+  // 当前上级用于展示（即使临时不在可选范围内也先显示原值）
   const selectedParent = useMemo(
-    () => (parentId != null ? parentOptions.find((x) => x.node.id === parentId)?.node || null : null),
-    [parentOptions, parentId]
+    () => (parentId != null ? flat.find((x) => x.node.id === parentId)?.node || null : null),
+    [flat, parentId]
   )
-
-  // 让当前选中的上级地点 chip 自动滚动到可见区域中间
-  useEffect(() => {
-    const box = chipsRef.current
-    if (!box) return
-    const active = box.querySelector('.le-chip.on') as HTMLElement | null
-    if (!active) return
-    const boxRect = box.getBoundingClientRect()
-    const activeRect = active.getBoundingClientRect()
-    box.scrollLeft += activeRect.left - boxRect.left - (boxRect.width - activeRect.width) / 2
-  }, [parentId, parentOptions, loading])
 
   const effectiveType = parentId === null ? 'room' : type === 'room' || !type ? 'other' : type
   const meta = locationTypeMeta(effectiveType)
@@ -172,6 +179,13 @@ export default function LocationEditPage() {
   const previewMeta = effectiveType === 'room'
     ? '顶层空间 · 房间'
     : `${meta.desc} · ${isEdit ? `已归档 ${itemCount} 件物品` : '新地点，暂无物品'}`
+  const parentSubtitle = parentId === null
+    ? '作为独立房间，位于最顶层'
+    : !selectedParent
+      ? '原上级地点不存在，请重新选择'
+      : selectedParent.type === 'room'
+        ? `房间 · ${selectedParent.descendantCount} 个子空间`
+        : `${locationTypeMeta(selectedParent.type).label} · ${breadcrumbNames(selectedParent.path)}`
 
   const chooseParent = (next: number | null) => {
     setParentId(next)
@@ -201,8 +215,25 @@ export default function LocationEditPage() {
     }
   }
 
+  const handlePickCover = async (source: 'camera' | 'album') => {
+    if (uploading || saving) return
+    setUploading(true)
+    try {
+      const files = await pickImageFiles(1, [source === 'camera' ? 'camera' : 'album'])
+      if (files.length === 0) return
+      // api.uploadImage 会先在前端压缩图片再上传
+      const url = await api.uploadImage(files[0])
+      setCoverImage(url)
+      toast('地点图片已上传')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : '图片上传失败，请稍后重试')
+    } finally {
+      setUploading(false)
+    }
+  }
+
   const handleSave = async () => {
-    if (saving) return
+    if (saving || uploading) return
     const trimmedName = name.trim()
     if (!trimmedName) {
       toast('请填写地点名称')
@@ -222,7 +253,8 @@ export default function LocationEditPage() {
       name: trimmedName,
       type: effectiveType,
       parentId,
-      note: note.trim() || null
+      note: note.trim() || null,
+      coverImage: coverImage || null
     }
     try {
       if (isEdit) {
@@ -244,7 +276,7 @@ export default function LocationEditPage() {
   }
 
   const handleDelete = async () => {
-    if (saving || !isEdit) return
+    if (saving || uploading || !isEdit) return
     const res = await Taro.showModal({
       title: '删除地点',
       content: `确定要删除「${name.trim() || '这个地点'}」吗？删除后无法恢复。`,
@@ -306,7 +338,13 @@ export default function LocationEditPage() {
           </span>
         </div>
 
-        <section className='le-preview'>
+        <section className={`le-preview${coverImage ? ' has-cover' : ''}`}>
+          {coverImage && (
+            <>
+              <img className='le-pv-bg' src={assetUrl(coverImage)} alt='' aria-hidden='true' />
+              <span className='le-pv-shade' />
+            </>
+          )}
           <span className='le-pv-tag'>实时预览</span>
           <span className='le-pv-ico'>
             <Icon name={meta.icon} />
@@ -330,32 +368,84 @@ export default function LocationEditPage() {
         <section className='le-field'>
           <div className='le-label-row'>
             <span className='le-label'>
+              地点图片 <span className='opt'>选填</span>
+            </span>
+            <span className='le-hint'>上传时自动压缩，之后更好认</span>
+          </div>
+          <div className='le-cover-row'>
+            {coverImage ? (
+              <>
+                <div className='le-cover-thumb'>
+                  <img src={assetUrl(coverImage)} alt='地点图片' />
+                  <button
+                    type='button'
+                    className='le-cover-rm'
+                    onClick={() => setCoverImage(null)}
+                    disabled={uploading}
+                    aria-label='移除地点图片'
+                  >
+                    <Icon name='x' />
+                  </button>
+                </div>
+                <div className='le-cover-info'>
+                  <b>已添加地点图片</b>
+                  <span>会展示在存放地点列表与首页空间卡片</span>
+                  <button
+                    type='button'
+                    className='le-cover-replace'
+                    onClick={() => handlePickCover('album')}
+                    disabled={uploading}
+                  >
+                    <Icon name={uploading ? 'rotate-ccw' : 'images'} />
+                    {uploading ? '上传中…' : '更换图片'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <button
+                  type='button'
+                  className='le-cover-add'
+                  onClick={() => handlePickCover('camera')}
+                  disabled={uploading}
+                >
+                  <span className='ring'>{uploading ? <span className='gw-spinner' /> : <Icon name='camera' />}</span>
+                  <span>拍照添加</span>
+                </button>
+                <button
+                  type='button'
+                  className='le-cover-add'
+                  onClick={() => handlePickCover('album')}
+                  disabled={uploading}
+                >
+                  <span className='ring'>{uploading ? <span className='gw-spinner' /> : <Icon name='images' />}</span>
+                  <span>{uploading ? '上传中…' : '从相册选择'}</span>
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+
+        <section className='le-field'>
+          <div className='le-label-row'>
+            <span className='le-label'>
               上级地点 <i>*</i>
             </span>
             <span className='le-hint'>决定它在哪一层</span>
           </div>
-          <div className='le-chips-clip' ref={chipsRef}>
-            <div className='le-chips'>
-              <button
-                type='button'
-                className={`le-chip${parentId === null ? ' on' : ''}`}
-                onClick={() => chooseParent(null)}
-              >
-                <Icon name='house' />
-                顶层空间
-              </button>
-              {parentOptions.map(({ node, depth }) => (
-                <button
-                  key={node.id}
-                  type='button'
-                  className={`le-chip${parentId === node.id ? ' on' : ''}`}
-                  onClick={() => chooseParent(node.id)}
-                >
-                  {depth > 0 ? `└ ${node.name}` : node.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <button type='button' className='le-parent-btn' onClick={() => setParentPickerOpen(true)}>
+            <span className='le-parent-ico'>
+              <Icon name={selectedParent ? locationTypeMeta(selectedParent.type).icon : 'house'} />
+            </span>
+            <span className='le-parent-main'>
+              <b>{parentId === null ? '顶层空间' : selectedParent ? selectedParent.name : '请选择上级地点'}</b>
+              <span>{parentSubtitle}</span>
+            </span>
+            <span className='le-parent-change'>
+              更换
+              <Icon name='chevron-down' />
+            </span>
+          </button>
         </section>
 
         <section className='le-field'>
@@ -465,6 +555,25 @@ export default function LocationEditPage() {
           {saving ? '保存中…' : isEdit ? '保存修改' : '创建地点'}
         </button>
       </div>
+
+      <LocationPicker
+        visible={parentPickerOpen}
+        tree={tree}
+        value={parentId}
+        title='选择上级地点'
+        allLabel='顶层空间'
+        allSubtitle='作为独立房间，位于最顶层'
+        filter={(node) => !excludedIds.has(node.id) && node.path.length + 1 + editHeight <= 3}
+        onSelectAll={() => {
+          chooseParent(null)
+          setParentPickerOpen(false)
+        }}
+        onClose={() => setParentPickerOpen(false)}
+        onSelect={(node) => {
+          chooseParent(node.id)
+          setParentPickerOpen(false)
+        }}
+      />
     </div>
   )
 }
